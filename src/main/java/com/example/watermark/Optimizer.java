@@ -27,7 +27,7 @@ public class Optimizer {
 
     @SuppressWarnings("unchecked")
     private static <T> boolean apply(String name, Supplier<T> get, Consumer<T> set, T low) {
-        if (WatermarkConfig.on(name)) {
+        if (WatermarkConfig.on(name) || WatermarkConfig.MAXFPS.get() && !name.equals("NoBob")) {
             if (OLD.containsKey(name)) return false;
             OLD.put(name, get.get());
             set.accept(low);
@@ -63,7 +63,7 @@ public class Optimizer {
     @SubscribeEvent
     public static void onLiving(RenderLivingEvent.Pre<?, ?> event) {
         Minecraft mc = Minecraft.getInstance();
-        if (WatermarkConfig.on("CullMobs") && mc.player != null && !(event.getEntity() instanceof PlayerEntity)
+        if ((WatermarkConfig.on("CullMobs") || WatermarkConfig.MAXFPS.get()) && mc.player != null && !(event.getEntity() instanceof PlayerEntity)
                 && event.getEntity().distanceToSqr(mc.player) > 32 * 32) {
             event.setCanceled(true);
         }

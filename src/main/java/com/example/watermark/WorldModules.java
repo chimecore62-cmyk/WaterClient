@@ -66,8 +66,8 @@ public class WorldModules {
 
         if (wet) {
             // блики-лужи на открытых блоках вокруг игрока
-            for (int dx = -12; dx <= 12; dx++) {
-                for (int dz = -12; dz <= 12; dz++) {
+            for (int dx = -8; dx <= 8; dx++) {
+                for (int dz = -8; dz <= 8; dz++) {
                     int x = p.getX() + dx, z = p.getZ() + dz;
                     int y = mc.level.getHeight(Heightmap.Type.MOTION_BLOCKING, x, z);
                     if (Math.abs(y - p.getY()) > 8) continue;

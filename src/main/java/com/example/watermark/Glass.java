@@ -38,7 +38,7 @@ public class Glass {
             + "uniform float radius, mixAmt, blur, bend, chroma, alpha;\n"
             + "float sdf(vec2 p, vec2 h){ vec2 q = abs(p) - h + radius; return length(max(q,0.0)) + min(max(q.x,q.y),0.0) - radius; }\n"
             + "vec3 soft(vec2 px){ vec3 s = texture2D(tex, px/screen).rgb; float n = 1.0;\n"
-            + "  for(int i=0;i<16;i++){ float a = float(i)*2.39996; float r = blur*sqrt(float(i+1));\n"
+            + "  for(int i=0;i<6;i++){ float a = float(i)*2.39996; float r = blur*1.6*sqrt(float(i+1));\n"
             + "    s += texture2D(tex, (px + vec2(cos(a),sin(a))*r)/screen).rgb; n += 1.0; } return s/n; }\n"
             + "void main(){\n"
             + "  vec2 h = rect.zw*0.5; vec2 p = gl_FragCoord.xy - rect.xy - h;\n"
@@ -82,6 +82,7 @@ public class Glass {
 
     /** Один раз за кадр, до отрисовки панелей: запоминаем то, что за стеклом. */
     public static void grab() {
+        if (WatermarkConfig.LITEMENU.get()) return;
         if (program == -1) init();
         MainWindow win = Minecraft.getInstance().getWindow();
         int old = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
@@ -104,7 +105,7 @@ public class Glass {
     /** scale - масштаб меню; extra - добавка к плотности тона (кнопки, наведение). */
     public static void panel(MatrixStack ms, float x, float y, float w, float h, float radius, float scale, float extra) {
         Style s = style();
-        if (program <= 0) { // шейдер не поддерживается
+        if (WatermarkConfig.LITEMENU.get() || program <= 0) { // лёгкий режим или нет шейдера
             AbstractGui.fill(ms, (int) x, (int) y, (int) (x + w), (int) (y + h), 0xA0000000 | s.tint);
             return;
         }

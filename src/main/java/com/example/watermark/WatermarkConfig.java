@@ -8,7 +8,7 @@ public class WatermarkConfig {
     public static final ForgeConfigSpec.IntValue X;
     public static final ForgeConfigSpec.IntValue Y;
     public static final ForgeConfigSpec.BooleanValue RAINBOW;
-    public static final ForgeConfigSpec.BooleanValue INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
+    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
     public static final ForgeConfigSpec.BooleanValue SPRINT, PING, CLOCK, SPEED, POTIONS, TARGET, CROSSHAIR, NORAIN;
 
     public static final ForgeConfigSpec.BooleanValue TRAIL, JUMPCIRCLE, NIGHT, NOFOG, LOWFIRE;
@@ -41,6 +41,8 @@ public class WatermarkConfig {
         RAINBOW = b.comment("Rainbow color").define("rainbow", true);
         b.pop();
         b.push("modules");
+        MAXFPS = b.define("maxFps", true);
+        LITEMENU = b.define("liteMenu", true);
         INFO = b.define("fpsAndCoords", true);
         KEYSTROKES = b.define("keystrokesAndCps", true);
         ARMOR = b.define("armorHud", true);

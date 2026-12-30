@@ -21,7 +21,7 @@ import java.util.Random;
 
 @Mod.EventBusSubscriber(modid = WatermarkMod.MOD_ID, value = Dist.CLIENT)
 public class Winter {
-    private static final float[][] FLAKES = new float[700][3];
+    private static final float[][] FLAKES = new float[250][3];
 
     static {
         Random r = new Random(1);

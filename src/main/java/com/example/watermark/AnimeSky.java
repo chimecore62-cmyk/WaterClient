@@ -29,7 +29,7 @@ public class AnimeSky {
             + "float noise(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n"
             + "  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x), mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),\n"
             + "    mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x), mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y), f.z); }\n"
-            + "float fbm(vec3 p){ float s=0.0, a=0.5; for(int i=0;i<5;i++){ s+=a*noise(p); p*=2.03; a*=0.5; } return s; }\n"
+            + "float fbm(vec3 p){ float s=0.0, a=0.5; for(int i=0;i<3;i++){ s+=a*noise(p); p*=2.03; a*=0.5; } return s; }\n"
             + "float stars(vec3 d){ vec3 p=d*120.0; float h=hash(floor(p));\n"
             + "  return step(0.985,h)*smoothstep(0.45,0.0,length(fract(p)-0.5))*(0.6+0.4*sin(time*3.0+h*900.0)); }\n"
             + "void main(){\n"

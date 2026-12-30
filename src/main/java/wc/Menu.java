@@ -62,11 +62,125 @@ public class Menu extends GuiScreen {
         return Math.max(3, Math.min(entries(c).length, room));
     }
 
+    private static int tab = 0, page = 0;
+
+    private boolean columns() {
+        return Client.choice(6) == 2;
+    }
+
+    private boolean side() {
+        return Client.choice(6) == 1;
+    }
+
+    private int winW() {
+        return side() ? 344 : 420;
+    }
+
+    private float winScale() {
+        return Math.min(1f, Math.min((width - 8) / (float) winW(), (height - 8) / 250f));
+    }
+
+    private int perLine() {
+        return side() ? 2 : 3;
+    }
+
+    private int lines() {
+        return side() ? 12 : 10;
+    }
+
+    // прямоугольники вкладок и модулей: одни и те же для отрисовки и кликов
+    private int[] tabBox(int i, int x, int y) {
+        if (side()) return new int[]{x + 6, y + 24 + i * 20, 70, 18};
+        return new int[]{x + 8 + i % 6 * 68, y + 22 + i / 6 * 18, 66, 16};
+    }
+
+    private int[] itemBox(int n, int x, int y) {
+        int left = side() ? x + 82 : x + 8, top = side() ? y + 24 : y + 62, w = side() ? 126 : 133;
+        return new int[]{left + n % perLine() * (w + 2), top + n / perLine() * 18, w, 16};
+    }
+
+    private static boolean in(int[] b, int mx, int my) {
+        return mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + b[3];
+    }
+
+    private void clampPage() {
+        int rows = (entries(tab).length + perLine() - 1) / perLine();
+        page = Math.max(0, Math.min(page, rows - lines()));
+    }
+
+    private void drawWindow(int mouseX, int mouseY) {
+        float k = winScale();
+        int mx = (int) (mouseX / k), my = (int) (mouseY / k);
+        int x = (int) (width / k - winW()) / 2, y = (int) (height / k - 250) / 2;
+        clampPage();
+        GlStateManager.pushMatrix();
+        GlStateManager.scale(k, k, 1);
+        Extra.round(x - 1, y - 1, winW() + 2, 252, 11, Extra.accent() & 0x80FFFFFF);
+        Extra.round(x, y, winW(), 250, 10, 0xF0101018);
+        fontRendererObj.drawStringWithShadow("WaterClient", x + 10, y + 8, Extra.accent());
+        for (int i = 0; i < COUNT; i++) {
+            int[] b = tabBox(i, x, y);
+            Extra.round(b[0], b[1], b[2], b[3], 5, i == tab ? Extra.accent() & 0xC0FFFFFF : in(b, mx, my) ? 0x50FFFFFF : 0x28FFFFFF);
+            drawCenteredString(fontRendererObj, title(i), b[0] + b[2] / 2, b[1] + (b[3] - 8) / 2, 0xFFFFFF);
+        }
+        String[] list = entries(tab);
+        for (int n = 0; n < lines() * perLine() && n + page * perLine() < list.length; n++) {
+            int i = n + page * perLine();
+            int[] b = itemBox(n, x, y);
+            boolean on = active(tab, i);
+            Extra.round(b[0], b[1], b[2], b[3], 4, in(b, mx, my) ? 0x40FFFFFF : 0x22FFFFFF);
+            fontRendererObj.drawStringWithShadow(fontRendererObj.trimStringToWidth(list[i], b[2] - 16), b[0] + 5, b[1] + 4, on ? 0xFFFFFF : 0x9090A0);
+            Extra.round(b[0] + b[2] - 10, b[1] + 5, 6, 6, 3, on ? Extra.accent() : 0x60FFFFFF);
+        }
+        GlStateManager.popMatrix();
+    }
+
+    private void clickWindow(int mouseX, int mouseY) {
+        float k = winScale();
+        int mx = (int) (mouseX / k), my = (int) (mouseY / k);
+        int x = (int) (width / k - winW()) / 2, y = (int) (height / k - 250) / 2;
+        for (int i = 0; i < COUNT; i++) {
+            if (in(tabBox(i, x, y), mx, my)) {
+                tab = i;
+                page = 0;
+                click();
+                return;
+            }
+        }
+        clampPage();
+        int length = entries(tab).length;
+        for (int n = 0; n < lines() * perLine() && n + page * perLine() < length; n++) {
+            if (in(itemBox(n, x, y), mx, my)) {
+                press(tab, n + page * perLine());
+                return;
+            }
+        }
+    }
+
+    private void click() {
+        mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.4f));
+    }
+
+    private void press(int c, int i) {
+        if (c < Client.TABS.length) {
+            Client.toggle(Client.MODULES[c][i]);
+        } else {
+            int g = 0;
+            while (i >= Client.CHOICES[g].length) i -= Client.CHOICES[g++].length;
+            Client.choose(g, i);
+        }
+        click();
+    }
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float pt) {
         if (Client.choice(2) > 0) wallpaper();
         else drawRect(0, 0, width, height, 0x70000000);
         Hud.girl(width - 4, height - 4, Math.min(192, height / 2));
+        if (!columns()) {
+            drawWindow(mouseX, mouseY);
+            return;
+        }
         float k = scale();
         int mx = (int) (mouseX / k), my = (int) (mouseY / k);
         if (drag >= 0) {
@@ -101,6 +215,10 @@ public class Menu extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
         super.mouseClicked(mouseX, mouseY, button);
+        if (!columns()) {
+            if (button == 0) clickWindow(mouseX, mouseY);
+            return;
+        }
         float k = scale();
         int mx = (int) (mouseX / k), my = (int) (mouseY / k);
         for (int c = COUNT - 1; c >= 0; c--) {
@@ -116,15 +234,7 @@ public class Menu extends GuiScreen {
             }
             int r = (my - Y[c] - 17) / ROW;
             if (button != 0 || CLOSED[c] || r >= visible(c)) continue;
-            int i = r + SCROLL[c];
-            if (c < Client.TABS.length) {
-                Client.toggle(Client.MODULES[c][i]);
-            } else {
-                int g = 0;
-                while (i >= Client.CHOICES[g].length) i -= Client.CHOICES[g++].length;
-                Client.choose(g, i);
-            }
-            mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.4f));
+            press(c, r + SCROLL[c]);
             return;
         }
     }
@@ -139,6 +249,10 @@ public class Menu extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel == 0) return;
+        if (!columns()) {
+            page += wheel > 0 ? -1 : 1;
+            return;
+        }
         float k = scale();
         int mx = (int) (Mouse.getEventX() * width / mc.displayWidth / k);
         int my = (int) ((height - Mouse.getEventY() * height / mc.displayHeight - 1) / k);

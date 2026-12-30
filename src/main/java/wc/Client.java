@@ -42,8 +42,10 @@ public class Client {
             {"Своё время: нет", "Утро", "Полдень", "Закат", "Ночь", "Полночь"},
             {"Без обоев", "Снегопад", "Звёзды", "Волны", "Сияние обои"},
             {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"},
-            {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"}};
-    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent"};
+            {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"},
+            {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
+            {"GUI: окно", "GUI: боковая", "GUI: колонки"}};
+    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout"};
 
     private static Configuration config;
 
@@ -82,5 +84,6 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new World3d());
         MinecraftForge.EVENT_BUS.register(new Cosmetics());
         MinecraftForge.EVENT_BUS.register(new Extra());
+        MinecraftForge.EVENT_BUS.register(new Sky());
     }
 }

@@ -11,9 +11,11 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = WatermarkMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ClientSetup {
     public static final KeyBinding ZOOM = new KeyBinding("Zoom", GLFW.GLFW_KEY_C, "WaterClient");
+    public static final KeyBinding MENU = new KeyBinding("Menu", GLFW.GLFW_KEY_RIGHT_SHIFT, "WaterClient");
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
         ClientRegistry.registerKeyBinding(ZOOM);
+        ClientRegistry.registerKeyBinding(MENU);
     }
 }

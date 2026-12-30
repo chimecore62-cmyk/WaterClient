@@ -32,6 +32,9 @@ public class Cosmetics {
 
         // объёмные предметы
         start(false);
+        Mesh.px = 0;
+        Mesh.py = 1.1;
+        Mesh.pz = 0.18;
         back(time);
         Cosmetics2.back(time);
         Mesh.push();
@@ -39,6 +42,8 @@ public class Cosmetics {
         GlStateManager.rotate(-look, 0, 1, 0);
         GlStateManager.rotate(-pitch, 1, 0, 0);
         GlStateManager.translate(0, -1.41, 0);
+        Mesh.py = 1.88;
+        Mesh.pz = 0;
         hats(time);
         Cosmetics2.hats(time);
         Mesh.pop();
@@ -46,8 +51,8 @@ public class Cosmetics {
 
         // свечение
         start(true);
-        if (on("Aura")) Draw.ring(0, 0.15 + 0.1 * Math.sin(time / 8), 0, 0.7, 0.85, 0xA06BFF, 150);
-        if (on("Halo")) Draw.ring(0, 2.12, 0, 0.19, 0.34, 0xFFD94A, 90);
+        if (on("Aura")) Draw.ring(0, 0.15 + 0.1 * Math.sin(time / 8), 0, 0.7 * Mesh.scale, 0.85 * Mesh.scale, Client.color("Aura", 0xA06BFF), 150);
+        if (on("Halo")) Draw.ring(0, 2.12, 0, 0.19, 0.34, Client.color("Halo", 0xFFD94A), 90);
         Draw.stop();
         GlStateManager.popMatrix();
     }
@@ -60,8 +65,12 @@ public class Cosmetics {
         }
     }
 
-    private static boolean on(String n) {
-        return Client.on(n);
+    static boolean on(String n) {
+        if (!Client.on(n)) return false;
+        Mesh.tint = Client.get(n, "color") == 0 ? 0 : Client.color(n, 0xFFFFFF);
+        Mesh.scale = Client.pct(n, "size");
+        Mesh.speed = Client.pct(n, "speed");
+        return true;
     }
 
     private static int hsb(double h, double s) {
@@ -209,6 +218,10 @@ public class Cosmetics {
     // пара машущих крыльев: рисуем правое, левое - зеркально
     private static void flap(int side, double time) {
         Mesh.push();
+        time *= Mesh.speed;
+        Mesh.px = 0;
+        Mesh.py = 0;
+        Mesh.pz = 0;
         GlStateManager.translate(side * 0.09, 1.25, 0.2);
         GlStateManager.rotate((float) (-side * (28 + 20 * Math.sin(time / 6))), 0, 1, 0);
         GlStateManager.scale(side, 1, 1);
@@ -234,6 +247,8 @@ public class Cosmetics {
                 }
             }
             Mesh.pop();
+            Mesh.py = 1.1;
+            Mesh.pz = 0.18;
         }
     }
 
@@ -251,6 +266,8 @@ public class Cosmetics {
             }
             Mesh.slab(skin, 0, 0.012, 0, 0, 0.45, 0.5, 0.05, -0.3, 0, -0.1);
             Mesh.pop();
+            Mesh.py = 1.1;
+            Mesh.pz = 0.18;
         }
     }
 
@@ -267,6 +284,8 @@ public class Cosmetics {
                 Mesh.tube(c, m, b, 0.07, 0.003);
             }
             Mesh.pop();
+            Mesh.py = 1.1;
+            Mesh.pz = 0.18;
         }
     }
 
@@ -294,6 +313,8 @@ public class Cosmetics {
                 Mesh.ball(0xFFFFFF, cx, cy, 0.02, 0.04);
             }
             Mesh.pop();
+            Mesh.py = 1.1;
+            Mesh.pz = 0.18;
         }
     }
 

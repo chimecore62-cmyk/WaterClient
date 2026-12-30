@@ -34,7 +34,7 @@ public class World3d {
     }
 
     private static final List<Wave> WAVES = new ArrayList<Wave>();
-    private final float[][] flakes = new float[250][3];
+    private final float[][] flakes = new float[750][3];
     private final Minecraft mc = Minecraft.getMinecraft();
 
     public World3d() {
@@ -94,11 +94,13 @@ public class World3d {
             if (w.kill) {
                 for (int i = 0; i < 3; i++) {
                     double r = w.w + p * (3 - i);
-                    Draw.ring(w.x, w.y + 0.05 + i * p, w.z, r, r + 0.15, 0xA050FF, a);
+                    r *= Client.pct("KillWave", "size");
+                    Draw.ring(w.x, w.y + 0.05 + i * p, w.z, r, r + 0.15, Client.color("KillWave", 0xA050FF), a);
                 }
             } else {
                 double r = w.w * (0.8 + p * 0.5);
-                Draw.ring(w.x, w.y + w.h * p, w.z, r, r + 0.08, 0x40E0FF, a);
+                r *= Client.pct("HitWave", "size");
+                Draw.ring(w.x, w.y + w.h * p, w.z, r, r + 0.08, Client.color("HitWave", 0x40E0FF), a);
             }
         }
 
@@ -106,10 +108,11 @@ public class World3d {
             double x = target.lastTickPosX + (target.posX - target.lastTickPosX) * pt;
             double y = target.lastTickPosY + (target.posY - target.lastTickPosY) * pt;
             double z = target.lastTickPosZ + (target.posZ - target.lastTickPosZ) * pt;
-            double r = target.width * 0.9, h = y + target.height * (Math.sin(t * 2.5) + 1) / 2;
+            double sp = t * 2.5 * Client.pct("TargetEffect", "speed");
+            double r = target.width * 0.9, h = y + target.height * (Math.sin(sp) + 1) / 2;
             for (int i = 0; i < 6; i++) {
-                Draw.ring(x, h - Math.cos(t * 2.5) * i * 0.05, z, r, r + 0.06,
-                        java.awt.Color.HSBtoRGB((float) t / 5, 0.6f, 1f), 160 - i * 25);
+                Draw.ring(x, h - Math.cos(sp) * i * 0.05, z, r, r + 0.06,
+                        Client.color("TargetEffect", java.awt.Color.HSBtoRGB((float) t / 5, 0.6f, 1f)), 160 - i * 25);
             }
         }
 
@@ -128,12 +131,15 @@ public class World3d {
         }
 
         if (Client.on("Snowfall")) {
-            for (int i = 0; i < flakes.length; i++) {
+            int amount = Math.min(flakes.length, (int) (250 * Client.pct("Snowfall", "count")));
+            double s = 0.03 * Client.pct("Snowfall", "size"), fall = Client.pct("Snowfall", "speed");
+            int snow = Client.color("Snowfall", 0xE6F0FF);
+            for (int i = 0; i < amount; i++) {
                 double x = cx + wrap(flakes[i][0] - cx + Math.sin(t * 0.7 + i) * 0.4);
-                double y = cy + wrap(flakes[i][1] - cy - t * (1.2 + i % 5 * 0.2));
+                double y = cy + wrap(flakes[i][1] - cy - t * fall * (1.2 + i % 5 * 0.2));
                 double z = cz + wrap(flakes[i][2] - cz + Math.cos(t * 0.5 + i) * 0.4);
                 if (!mc.theWorld.canSeeSky(new BlockPos(x, y, z))) continue;
-                Draw.quad(0xE6F0FF, 200, x - 0.03, y, z, x, y - 0.03, z, x + 0.03, y, z, x, y + 0.03, z);
+                Draw.quad(snow, 200, x - s, y, z, x, y - s, z, x + s, y, z, x, y + s, z);
             }
         }
 

@@ -94,23 +94,24 @@ public class Modules {
         if (time > 0) mc.theWorld.setWorldTime(new long[]{0, 0, 6000, 12500, 14000, 18000}[time]);
 
         boolean moving = mc.thePlayer.posX != mc.thePlayer.prevPosX || mc.thePlayer.posZ != mc.thePlayer.prevPosZ;
-        if (moving && Client.on("Trail")) particle(EnumParticleTypes.FIREWORKS_SPARK, 0, 0.1, 0);
-        if (moving && Client.on("SnowTrail")) particle(EnumParticleTypes.SNOWBALL, 0, 0.1, 0);
+        if (moving && Client.on("Trail") && Math.random() < Client.pct("Trail", "count")) particle(EnumParticleTypes.FIREWORKS_SPARK, 0, 0.1, 0);
+        if (moving && Client.on("SnowTrail") && Math.random() < Client.pct("SnowTrail", "count")) particle(EnumParticleTypes.SNOWBALL, 0, 0.1, 0);
         if (Client.on("JumpCircle") && onGround && !mc.thePlayer.onGround && mc.thePlayer.motionY > 0) {
-            for (int i = 0; i < 24; i++) {
-                double a = i * Math.PI / 12;
+            int dots = Math.max(4, (int) (24 * Client.pct("JumpCircle", "count")));
+            for (int i = 0; i < dots; i++) {
+                double a = i * Math.PI * 2 / dots;
                 particle(EnumParticleTypes.FIREWORKS_SPARK, Math.cos(a), 0.05, Math.sin(a));
             }
         }
         onGround = mc.thePlayer.onGround;
 
-        if (mc.thePlayer.ticksExisted % 5 == 0) {
+        if (mc.thePlayer.ticksExisted > 0) {
             String[] names = {"Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"};
             EnumParticleTypes[] types = {EnumParticleTypes.HEART, EnumParticleTypes.NOTE, EnumParticleTypes.FLAME,
                     EnumParticleTypes.SPELL_WITCH, EnumParticleTypes.PORTAL, EnumParticleTypes.ENCHANTMENT_TABLE, EnumParticleTypes.SNOWBALL};
             double a = mc.thePlayer.ticksExisted * 0.3;
             for (int i = 0; i < names.length; i++) {
-                if (Client.on(names[i])) particle(types[i], Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8);
+                if (Client.on(names[i]) && mc.thePlayer.ticksExisted % Math.max(1, 500 / Math.max(1, Client.get(names[i], "count"))) == 0) particle(types[i], Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8);
             }
         }
     }
@@ -140,7 +141,7 @@ public class Modules {
     @SubscribeEvent
     public void onLiving(RenderLivingEvent.Pre e) {
         if (fps("CullMobs") && mc.thePlayer != null && !(e.entity instanceof EntityPlayer)
-                && e.entity.getDistanceSqToEntity(mc.thePlayer) > 32 * 32) e.setCanceled(true);
+                && e.entity.getDistanceSqToEntity(mc.thePlayer) > Math.pow(Client.get("CullMobs", "distance"), 2)) e.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -166,10 +167,11 @@ public class Modules {
         if (e.type == RenderGameOverlayEvent.ElementType.CROSSHAIRS && Client.on("Crosshair")) {
             e.setCanceled(true);
             int x = sr.getScaledWidth() / 2, y = sr.getScaledHeight() / 2;
-            Gui.drawRect(x - 5, y, x - 1, y + 1, 0xFF00FFFF);
-            Gui.drawRect(x + 2, y, x + 6, y + 1, 0xFF00FFFF);
-            Gui.drawRect(x, y - 5, x + 1, y - 1, 0xFF00FFFF);
-            Gui.drawRect(x, y + 2, x + 1, y + 6, 0xFF00FFFF);
+            int c = 0xFF000000 | Client.color("Crosshair", 0x00FFFF), n = Math.max(2, Math.round(4 * Client.pct("Crosshair", "size")));
+            Gui.drawRect(x - 1 - n, y, x - 1, y + 1, c);
+            Gui.drawRect(x + 2, y, x + 2 + n, y + 1, c);
+            Gui.drawRect(x, y - 1 - n, x + 1, y - 1, c);
+            Gui.drawRect(x, y + 2, x + 1, y + 2 + n, c);
         }
     }
 }

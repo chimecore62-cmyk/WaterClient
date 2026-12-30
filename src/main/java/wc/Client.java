@@ -20,10 +20,11 @@ public class Client {
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
-                    "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD"},
+                    "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
+                    "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
-                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic"},
+                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim"},
             {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"},
@@ -48,6 +49,79 @@ public class Client {
     public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout"};
 
     private static Configuration config;
+
+    public static final String[] COLOR_NAMES = {"стандарт", "аква", "роза", "фиолет", "огонь", "изумруд", "белый", "жёлтый", "красный", "радуга"};
+    private static final int[] PALETTE = {0, 0x40E0FF, 0xFF70B0, 0xA070FF, 0xFF8030, 0x30E090, 0xFFFFFF, 0xFFE040, 0xFF3040};
+    private static final List<String> MOVABLE = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Compass", "FpsGraph",
+            "InventoryHUD", "Notifications", "TargetHUD", "HeldItem", "BlockCounter", "HudGirl", "Combo", "HitDistance", "Stopwatch", "DeathCoords");
+    private static final List<String> AMBIENT = Arrays.asList("Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall");
+    private static final List<String> VANILLA = Arrays.asList("Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow", "SnowTrail", "Trail");
+    private static final List<String> COLORED = Arrays.asList("Watermark", "Info", "Compass", "FpsGraph", "HeldItem", "BlockCounter", "Combo",
+            "HitDistance", "Stopwatch", "DeathCoords", "Circle", "PulseRings", "Breadcrumbs", "Ghosts", "TargetEffect", "HitWave", "KillWave",
+            "KillBeam", "KillLightning", "BlockOverlay", "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "AccentGlow",
+            "Helix", "Hitmarker", "ScreenSnow");
+    private static final List<String> SIZED = Arrays.asList("Circle", "PulseRings", "Ghosts", "HitWave", "KillWave", "KillBeam",
+            "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "Helix", "Hitmarker", "Cinematic");
+
+    private static boolean cosmetic(String m) {
+        if (VANILLA.contains(m) || m.equals("Snowfall") || m.equals("FrostScreen")) return false;
+        for (int i = 0; i < TABS.length; i++) {
+            if (TABS[i].equals("Cosmetic") || TABS[i].equals("Wings") || TABS[i].equals("Winter") || TABS[i].equals("Extra") || TABS[i].equals("Items")) {
+                if (Arrays.asList(MODULES[i]).contains(m)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Какие настройки есть у модуля. Клавиша есть у всех. */
+    public static List<String> settings(String m) {
+        List<String> l = new ArrayList<String>();
+        l.add("bind");
+        boolean c = cosmetic(m), a = AMBIENT.contains(m);
+        if (c || a || COLORED.contains(m)) l.add("color");
+        if (c || a || SIZED.contains(m)) l.add("size");
+        if (a || m.endsWith("Wings") || Arrays.asList("PulseRings", "Ghosts", "TargetEffect", "Helix").contains(m)) l.add("speed");
+        if (a || m.equals("Breadcrumbs") || m.equals("JumpCircle") || VANILLA.contains(m)) l.add("count");
+        if (m.equals("BlockOverlay") || m.equals("AccentGlow")) l.add("alpha");
+        if (m.equals("CullMobs")) l.add("distance");
+        if (MOVABLE.contains(m)) {
+            l.add("x");
+            l.add("y");
+        }
+        return l;
+    }
+
+    public static int def(String s) {
+        return s.equals("size") || s.equals("speed") || s.equals("count") || s.equals("alpha") ? 100 : s.equals("distance") ? 32 : 0;
+    }
+
+    public static int get(String m, String s) {
+        return config.get("settings", m + "." + s, def(s)).getInt();
+    }
+
+    public static void set(String m, String s, int v) {
+        config.get("settings", m + "." + s, def(s)).set(v);
+    }
+
+    public static void save() {
+        config.save();
+    }
+
+    public static float pct(String m, String s) {
+        return get(m, s) / 100f;
+    }
+
+    public static int color(String m, int standard) {
+        int n = get(m, "color");
+        if (n <= 0 || n > 9) return standard & 0xFFFFFF;
+        if (n == 9) return java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, 0.7f, 1f) & 0xFFFFFF;
+        return PALETTE[n];
+    }
+
+    public static void push(String m) {
+        net.minecraft.client.renderer.GlStateManager.pushMatrix();
+        net.minecraft.client.renderer.GlStateManager.translate(get(m, "x"), get(m, "y"), 0);
+    }
 
     public static boolean on(String name) {
         return config.get("modules", name, DEFAULT_ON.contains(name)).getBoolean();
@@ -85,5 +159,6 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Cosmetics());
         MinecraftForge.EVENT_BUS.register(new Extra());
         MinecraftForge.EVENT_BUS.register(new Sky());
+        MinecraftForge.EVENT_BUS.register(new More());
     }
 }

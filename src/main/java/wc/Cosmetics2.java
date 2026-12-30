@@ -5,7 +5,7 @@ import static wc.Mesh.*;
 /** Ещё косметика. Перёд игрока в -Z, макушка на 1.88. */
 public class Cosmetics2 {
     private static boolean on(String n) {
-        return Client.on(n);
+        return Cosmetics.on(n);
     }
 
     public static void hats(double time) {

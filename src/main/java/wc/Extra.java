@@ -108,7 +108,7 @@ public class Extra {
             fpsGraph[fpsGraph.length - 1] = Minecraft.getDebugFPS();
         }
         path.add(new double[]{mc.thePlayer.posX, mc.thePlayer.posY + 0.1, mc.thePlayer.posZ});
-        while (path.size() > 60) path.removeFirst();
+        while (path.size() > 60 * Client.pct("Breadcrumbs", "count")) path.removeFirst();
 
         for (Entity en : mc.theWorld.loadedEntityList) {
             if (!(en instanceof EntityLivingBase) || en == mc.thePlayer || en.getDistanceSqToEntity(mc.thePlayer) > 576) continue;
@@ -146,14 +146,15 @@ public class Extra {
         AxisAlignedBB b = block.getSelectedBoundingBox(mc.theWorld, pos).expand(0.003, 0.003, 0.003).offset(-x, -y, -z);
         e.setCanceled(true);
         Draw.start();
-        int c = accent();
+        int c = 0xFF000000 | Client.color("BlockOverlay", accent());
+        int fill = Math.min(200, (int) (50 * Client.pct("BlockOverlay", "alpha")));
         double x1 = b.minX, y1 = b.minY, z1 = b.minZ, x2 = b.maxX, y2 = b.maxY, z2 = b.maxZ;
-        Draw.quad(c, 50, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
-        Draw.quad(c, 50, x1, y2, z1, x2, y2, z1, x2, y2, z2, x1, y2, z2);
-        Draw.quad(c, 50, x1, y1, z1, x2, y1, z1, x2, y2, z1, x1, y2, z1);
-        Draw.quad(c, 50, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
-        Draw.quad(c, 50, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
-        Draw.quad(c, 50, x2, y1, z1, x2, y1, z2, x2, y2, z2, x2, y2, z1);
+        Draw.quad(c, fill, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2);
+        Draw.quad(c, fill, x1, y2, z1, x2, y2, z1, x2, y2, z2, x1, y2, z2);
+        Draw.quad(c, fill, x1, y1, z1, x2, y1, z1, x2, y2, z1, x1, y2, z1);
+        Draw.quad(c, fill, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2);
+        Draw.quad(c, fill, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1);
+        Draw.quad(c, fill, x2, y1, z1, x2, y1, z2, x2, y2, z2, x2, y2, z1);
         GL11.glLineWidth(2);
         for (double yy : new double[]{y1, y2}) {
             Draw.line(c, x1, yy, z1, x2, yy, z1, x2, yy, z1, x2, yy, z2, x2, yy, z2, x1, yy, z2, x1, yy, z2, x1, yy, z1);
@@ -187,34 +188,38 @@ public class Extra {
             double[] last = null;
             GL11.glLineWidth(3);
             for (double[] q : path) {
-                if (last != null) Draw.line(accent(), last[0], last[1], last[2], q[0], q[1], q[2]);
+                if (last != null) Draw.line(Client.color("Breadcrumbs", accent()), last[0], last[1], last[2], q[0], q[1], q[2]);
                 last = q;
             }
             GL11.glLineWidth(1);
         }
-        if (Client.on("Circle")) Draw.ring(px, py + 0.03, pz, 0.75, 0.82, accent(), 200);
+        if (Client.on("Circle")) {
+            double r = 0.75 * Client.pct("Circle", "size");
+            Draw.ring(px, py + 0.03, pz, r, r + 0.07, Client.color("Circle", accent()), 200);
+        }
         if (Client.on("PulseRings")) {
             for (int i = 0; i < 3; i++) {
-                double k = (t * 0.7 + i / 3.0) % 1;
-                Draw.ring(px, py + 0.04, pz, k * 2, k * 2 + 0.06, accent(), (int) (200 * (1 - k)));
+                double k = (t * 0.7 * Client.pct("PulseRings", "speed") + i / 3.0) % 1;
+                double s = 2 * Client.pct("PulseRings", "size");
+                Draw.ring(px, py + 0.04, pz, k * s, k * s + 0.06, Client.color("PulseRings", accent()), (int) (200 * (1 - k)));
             }
         }
         if (Client.on("Ghosts") && World3d.target != null && World3d.target.isEntityAlive()) {
             EntityLivingBase l = World3d.target;
             for (int g = 0; g < 3; g++) {
                 for (int i = 0; i < 10; i++) {
-                    double a = t * 3 + g * 2.094 - i * 0.14;
+                    double a = t * 3 * Client.pct("Ghosts", "speed") + g * 2.094 - i * 0.14;
                     double x = l.posX + Math.cos(a) * l.width, z = l.posZ + Math.sin(a) * l.width;
                     double y = l.posY + l.height / 2 + Math.sin(a * 0.7 + g) * l.height / 3;
-                    cross(x, y, z, 0.09 - i * 0.007, accent(), 220 - i * 20);
+                    cross(x, y, z, (0.09 - i * 0.007) * Client.pct("Ghosts", "size"), Client.color("Ghosts", accent()), 220 - i * 20);
                 }
             }
         }
-        if (Client.on("Fireflies")) ambient(cx, cy, cz, t, 0xD0FF50, 0, 0.04);
-        if (Client.on("Sakura")) ambient(cx, cy, cz, t, 0xFF90C0, -0.6, 0.06);
-        if (Client.on("StarDust")) ambient(cx, cy, cz, t, 0xFFFFFF, -0.15, 0.025);
-        if (Client.on("Bubbles")) ambient(cx, cy, cz, t, 0x60D0FF, 0.5, 0.05);
-        if (Client.on("Embers")) ambient(cx, cy, cz, t, 0xFF7020, 0.8, 0.03);
+        if (Client.on("Fireflies")) ambient("Fireflies", cx, cy, cz, t, 0xD0FF50, 0, 0.04);
+        if (Client.on("Sakura")) ambient("Sakura", cx, cy, cz, t, 0xFF90C0, -0.6, 0.06);
+        if (Client.on("StarDust")) ambient("StarDust", cx, cy, cz, t, 0xFFFFFF, -0.15, 0.025);
+        if (Client.on("Bubbles")) ambient("Bubbles", cx, cy, cz, t, 0x60D0FF, 0.5, 0.05);
+        if (Client.on("Embers")) ambient("Embers", cx, cy, cz, t, 0xFF7020, 0.8, 0.03);
 
         for (Iterator<Fx> it = fx.iterator(); it.hasNext(); ) {
             Fx f = it.next();
@@ -228,16 +233,17 @@ public class Extra {
                     double nx = f.x + (r.nextDouble() - 0.5), nz = f.z + (r.nextDouble() - 0.5);
                     Mesh.flush();
                     GL11.glLineWidth(4);
-                    Draw.line(0xC0E0FF, x, f.y + i * 0.8, z, nx, f.y + (i + 1) * 0.8, nz);
+                    Draw.line(Client.color("KillLightning", 0xC0E0FF), x, f.y + i * 0.8, z, nx, f.y + (i + 1) * 0.8, nz);
                     GL11.glLineWidth(1);
                     x = nx;
                     z = nz;
                 }
             } else if (f.kind == 2) {
-                double w = 0.4 * (1 - k);
+                double w = 0.4 * (1 - k) * Client.pct("KillBeam", "size");
+                int beam = Client.color("KillBeam", accent());
                 int a = (int) (180 * (1 - k));
-                Draw.quad(accent(), a, f.x - w, f.y, f.z, f.x + w, f.y, f.z, f.x + w, f.y + 12, f.z, f.x - w, f.y + 12, f.z);
-                Draw.quad(accent(), a, f.x, f.y, f.z - w, f.x, f.y, f.z + w, f.x, f.y + 12, f.z + w, f.x, f.y + 12, f.z - w);
+                Draw.quad(beam, a, f.x - w, f.y, f.z, f.x + w, f.y, f.z, f.x + w, f.y + 12, f.z, f.x - w, f.y + 12, f.z);
+                Draw.quad(beam, a, f.x, f.y, f.z - w, f.x, f.y, f.z + w, f.x, f.y + 12, f.z + w, f.x, f.y + 12, f.z - w);
             }
         }
         Draw.stop();
@@ -249,9 +255,10 @@ public class Extra {
             GlStateManager.translate(f.x, f.y + k * 0.8, f.z);
             GlStateManager.rotate(-mc.getRenderManager().playerViewY, 0, 1, 0);
             GlStateManager.rotate(mc.getRenderManager().playerViewX, 1, 0, 0);
-            GlStateManager.scale(-0.025, -0.025, 0.025);
+            float size = 0.025f * Client.pct("DamageNumbers", "size");
+            GlStateManager.scale(-size, -size, size);
             GlStateManager.disableLighting();
-            text(f.text, -mc.fontRendererObj.getStringWidth(f.text) / 2, 0, 0xFFFF5050);
+            text(f.text, -mc.fontRendererObj.getStringWidth(f.text) / 2, 0, 0xFF000000 | Client.color("DamageNumbers", 0xFF5050));
             GlStateManager.popMatrix();
         }
         GlStateManager.color(1, 1, 1, 1);
@@ -263,13 +270,17 @@ public class Extra {
         Draw.quad(c, a, x, y, z - s, x, y - s, z, x, y, z + s, x, y + s, z);
     }
 
-    private void ambient(double cx, double cy, double cz, double t, int color, double fall, double size) {
-        for (int i = 0; i < seeds.length; i++) {
+    private void ambient(String name, double cx, double cy, double cz, double t, int color, double fall, double size) {
+        int amount = (int) (120 * Client.pct(name, "count"));
+        double scaled = size * Client.pct(name, "size");
+        int tint = Client.color(name, color);
+        t *= Client.pct(name, "speed");
+        for (int i = 0; i < amount; i++) {
             float[] f = seeds[(i + (color & 63)) % seeds.length];
             double x = cx + wrap(f[0] - cx + Math.sin(t * 0.6 + i) * 0.7);
             double y = cy + wrap(f[1] - cy + t * fall + Math.sin(t + i) * 0.3);
             double z = cz + wrap(f[2] - cz + Math.cos(t * 0.5 + i) * 0.7);
-            cross(x, y, z, size, color, 200);
+            cross(x, y, z, scaled, tint, 200);
         }
     }
 
@@ -281,11 +292,16 @@ public class Extra {
         e.setCanceled(true);
         ScaledResolution sr = new ScaledResolution(mc);
         int x = sr.getScaledWidth() / 2, y = sr.getScaledHeight() / 2;
-        if (dot) Gui.drawRect(x - 1, y - 1, x + 1, y + 1, accent());
+        if (dot) {
+            int r = Math.max(1, Math.round(Client.pct("DotCrosshair", "size")));
+            Gui.drawRect(x - r, y - r, x + r, y + r, 0xFF000000 | Client.color("DotCrosshair", accent()));
+        }
         if (circle) {
+            double r = 6 * Client.pct("CircleCrosshair", "size");
+            int c = 0xFF000000 | Client.color("CircleCrosshair", accent());
             for (int i = 0; i < 32; i++) {
-                int ax = x + (int) Math.round(Math.cos(i * Math.PI / 16) * 6), ay = y + (int) Math.round(Math.sin(i * Math.PI / 16) * 6);
-                Gui.drawRect(ax, ay, ax + 1, ay + 1, accent());
+                int ax = x + (int) Math.round(Math.cos(i * Math.PI / 16) * r), ay = y + (int) Math.round(Math.sin(i * Math.PI / 16) * r);
+                Gui.drawRect(ax, ay, ax + 1, ay + 1, c);
             }
         }
     }
@@ -300,14 +316,16 @@ public class Extra {
 
         if (Client.on("HurtFlash") && mc.thePlayer.hurtTime > 0) edges(width, height, 0xFF2020, mc.thePlayer.hurtTime * 3);
         if (Client.on("LowHpGlow") && mc.thePlayer.getHealth() <= 8) edges(width, height, 0xFF0000, (int) (14 + 10 * Math.sin(now / 150.0)));
-        if (Client.on("AccentGlow")) edges(width, height, accent() & 0xFFFFFF, 10);
+        if (Client.on("AccentGlow")) edges(width, height, Client.color("AccentGlow", accent()), (int) (10 * Client.pct("AccentGlow", "alpha")));
         if (Client.on("Cinematic")) {
-            Gui.drawRect(0, 0, width, height / 10, 0xFF000000);
-            Gui.drawRect(0, height - height / 10, width, height, 0xFF000000);
-            top = height / 10 + 3;
+            int bar = (int) (height / 10 * Client.pct("Cinematic", "size"));
+            Gui.drawRect(0, 0, width, bar, 0xFF000000);
+            Gui.drawRect(0, height - bar, width, height, 0xFF000000);
+            top = bar + 3;
         }
 
         if (Client.on("Watermark")) {
+            Client.push("Watermark");
             String s = mc.thePlayer.getName() + "  \u00b7  " + Minecraft.getDebugFPS() + " fps";
             NetworkPlayerInfo info = mc.getNetHandler() == null ? null : mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
             if (info != null) s += "  \u00b7  " + info.getResponseTime() + " ms";
@@ -317,12 +335,14 @@ public class Extra {
             int x = (width - w) / 2;
             round(x - 1, top - 1, w + 2, 20, 10, accent() & 0x80FFFFFF);
             round(x, top, w, 18, 9, 0xE0101018);
-            text(name, x + 10, top + 5, accent());
+            text(name, x + 10, top + 5, 0xFF000000 | Client.color("Watermark", accent()));
             Gui.drawRect(x + nw + 16, top + 4, x + nw + 17, top + 14, 0x60FFFFFF);
             text(s, x + nw + 23, top + 5, 0xFFFFFF);
             top += 24;
+            GlStateManager.popMatrix();
         }
         if (Client.on("Compass")) {
+            Client.push("Compass");
             float yaw = ((mc.thePlayer.rotationYaw % 360) + 360) % 360;
             round(width / 2 - 91, top, 182, 14, 7, 0x90000000);
             String[] dirs = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
@@ -332,10 +352,12 @@ public class Extra {
                     text(dirs[i], width / 2 + (int) diff - mc.fontRendererObj.getStringWidth(dirs[i]) / 2, top + 3, i % 2 == 0 ? 0xFFFFFF : 0x909090);
                 }
             }
-            Gui.drawRect(width / 2, top + 11, width / 2 + 1, top + 15, accent());
+            Gui.drawRect(width / 2, top + 11, width / 2 + 1, top + 15, 0xFF000000 | Client.color("Compass", accent()));
+            GlStateManager.popMatrix();
         }
 
         if (Client.on("Notifications")) {
+            Client.push("Notifications");
             int y = height - 40;
             for (Iterator<Note> it = NOTES.iterator(); it.hasNext(); ) {
                 Note n = it.next();
@@ -352,30 +374,38 @@ public class Extra {
                 text(s, x + 8, y + 5, 0xFFFFFF);
                 y -= 21;
             }
+            GlStateManager.popMatrix();
         }
 
         if (Client.on("FpsGraph")) {
+            Client.push("FpsGraph");
             int max = 1;
             for (int v : fpsGraph) max = Math.max(max, v);
             int x = width - 126, y = height - 72;
             round(x, y, 122, 42, 5, 0x90000000);
             for (int i = 0; i < fpsGraph.length; i++) {
-                Gui.drawRect(x + 1 + i * 2, y + 40 - 28 * fpsGraph[i] / max, x + 3 + i * 2, y + 40, accent() & 0xC0FFFFFF);
+                Gui.drawRect(x + 1 + i * 2, y + 40 - 28 * fpsGraph[i] / max, x + 3 + i * 2, y + 40, 0xC0000000 | Client.color("FpsGraph", accent()));
             }
             text("FPS " + Minecraft.getDebugFPS(), x + 4, y + 3, 0xFFFFFF);
+            GlStateManager.popMatrix();
         }
 
         ItemStack held = mc.thePlayer.getHeldItem();
         if (Client.on("HeldItem") && held != null) {
+            Client.push("HeldItem");
             String s = held.getDisplayName() + " x" + held.stackSize;
-            text(s, (width - mc.fontRendererObj.getStringWidth(s)) / 2, height - 68, accent());
+            text(s, (width - mc.fontRendererObj.getStringWidth(s)) / 2, height - 68, 0xFF000000 | Client.color("HeldItem", accent()));
+            GlStateManager.popMatrix();
         }
         if (Client.on("BlockCounter")) {
+            Client.push("BlockCounter");
             int n = 0;
             for (ItemStack s : mc.thePlayer.inventory.mainInventory) if (s != null && s.getItem() instanceof ItemBlock) n += s.stackSize;
-            text("Блоков: " + n, width / 2 + 12, height / 2 - 4, 0xFFFFFF);
+            text("Блоков: " + n, width / 2 + 12, height / 2 - 4, 0xFF000000 | Client.color("BlockCounter", 0xFFFFFF));
+            GlStateManager.popMatrix();
         }
         if (Client.on("InventoryHUD")) {
+            Client.push("InventoryHUD");
             int x = width - 170, y = height - 132;
             round(x, y, 166, 56, 5, 0x90000000);
             GlStateManager.color(1, 1, 1, 1);
@@ -388,6 +418,7 @@ public class Extra {
                 mc.getRenderItem().renderItemOverlays(mc.fontRendererObj, s, ix, iy);
             }
             RenderHelper.disableStandardItemLighting();
+            GlStateManager.popMatrix();
         }
     }
 

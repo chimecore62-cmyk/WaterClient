@@ -66,10 +66,13 @@ public class Hud {
         BlockPos pos = new BlockPos(mc.thePlayer);
 
         if (Client.on("Info")) {
+            Client.push("Info");
             text("FPS: " + Minecraft.getDebugFPS() + "  XYZ: " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
-                    + "  " + mc.thePlayer.getHorizontalFacing().getName(), 5, height - 12, 0xFFFFFF);
+                    + "  " + mc.thePlayer.getHorizontalFacing().getName(), 5, height - 12, 0xFF000000 | Client.color("Info", 0xFFFFFF));
+            GlStateManager.popMatrix();
         }
         if (Client.on("Keystrokes")) {
+            Client.push("Keystrokes");
             net.minecraft.client.settings.GameSettings g = mc.gameSettings;
             key("W", 27, 25, 20, g.keyBindForward);
             key("A", 5, 47, 20, g.keyBindLeft);
@@ -78,6 +81,7 @@ public class Hud {
             key("LMB " + cps(left), 5, 69, 31, g.keyBindAttack);
             key("RMB " + cps(right), 38, 69, 31, g.keyBindUseItem);
             key("SPACE", 5, 91, 64, g.keyBindJump);
+            GlStateManager.popMatrix();
         }
 
         List<String> top = new ArrayList<String>();
@@ -156,6 +160,7 @@ public class Hud {
         }
 
         if (Client.on("ArmorHUD")) {
+            Client.push("ArmorHUD");
             GlStateManager.color(1, 1, 1, 1);
             RenderHelper.enableGUIStandardItemLighting();
             int ay = height / 2 - 36;
@@ -168,10 +173,19 @@ public class Hud {
                 ay += 18;
             }
             RenderHelper.disableStandardItemLighting();
+            GlStateManager.popMatrix();
         }
 
-        if (Client.on("TargetHUD") && World3d.target != null) target(width / 2 + 14, height / 2 + 12, World3d.target);
-        if (Client.on("HudGirl") && mc.currentScreen == null) girl(width - 4, height - 4, 72);
+        if (Client.on("TargetHUD") && World3d.target != null) {
+            Client.push("TargetHUD");
+            target(width / 2 + 14, height / 2 + 12, World3d.target);
+            GlStateManager.popMatrix();
+        }
+        if (Client.on("HudGirl") && mc.currentScreen == null) {
+            Client.push("HudGirl");
+            girl(width - 4, height - 4, 72);
+            GlStateManager.popMatrix();
+        }
     }
 
     private void target(int x, int y, EntityLivingBase t) {

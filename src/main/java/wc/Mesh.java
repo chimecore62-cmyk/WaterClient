@@ -9,6 +9,8 @@ import org.lwjgl.opengl.GL11;
 /** Объёмные фигуры с тенями. Все грани копятся и рисуются одним вызовом. */
 public class Mesh {
     private static boolean open;
+    public static int tint;
+    public static double scale = 1, speed = 1, px, py, pz;
 
     private static WorldRenderer buffer() {
         WorldRenderer w = Tessellator.getInstance().getWorldRenderer();
@@ -43,9 +45,13 @@ public class Mesh {
         if (len < 1e-9) return;
         double k = 0.5 + 0.5 * Math.abs(nx * 0.3 + ny * 0.85 + nz * 0.43) / len;
         k = Math.min(1, k);
+        if (tint != 0) {
+            int v = Math.max(color >> 16 & 255, Math.max(color >> 8 & 255, color & 255));
+            color = (tint >> 16 & 255) * v / 255 << 16 | (tint >> 8 & 255) * v / 255 << 8 | (tint & 255) * v / 255;
+        }
         int r = (int) ((color >> 16 & 255) * k), g = (int) ((color >> 8 & 255) * k), bl = (int) ((color & 255) * k);
         WorldRenderer w = buffer();
-        for (double[] p : new double[][]{a, b, c, d}) w.pos(p[0], p[1], p[2]).color(r, g, bl, 255).endVertex();
+        for (double[] p : new double[][]{a, b, c, d}) w.pos(px + (p[0] - px) * scale, py + (p[1] - py) * scale, pz + (p[2] - pz) * scale).color(r, g, bl, 255).endVertex();
     }
 
     public static double[] p(double x, double y, double z) {

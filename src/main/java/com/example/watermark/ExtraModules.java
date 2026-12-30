@@ -4,7 +4,6 @@ import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractGui;
 import net.minecraft.client.network.play.NetworkPlayerInfo;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.potion.EffectInstance;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -91,13 +90,6 @@ public class ExtraModules {
         for (String line : lines) {
             mc.font.drawShadow(ms, line, width - mc.font.width(line) - 5, y, 0xFFFFFF);
             y += 10;
-        }
-
-        if (WatermarkConfig.TARGET.get() && mc.crosshairPickEntity instanceof LivingEntity) {
-            LivingEntity target = (LivingEntity) mc.crosshairPickEntity;
-            String text = String.format("%s  %.1f HP", target.getName().getString(), target.getHealth());
-            mc.font.drawShadow(ms, text, (width - mc.font.width(text)) / 2f,
-                    mc.getWindow().getGuiScaledHeight() / 2f + 15, 0xFF5555);
         }
     }
 }

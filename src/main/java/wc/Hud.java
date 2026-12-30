@@ -65,9 +65,6 @@ public class Hud {
         int width = sr.getScaledWidth(), height = sr.getScaledHeight();
         BlockPos pos = new BlockPos(mc.thePlayer);
 
-        if (Client.on("Watermark")) {
-            text("WaterClient", 5, 5, java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 4000 / 4000f, 0.8f, 1f));
-        }
         if (Client.on("Info")) {
             text("FPS: " + Minecraft.getDebugFPS() + "  XYZ: " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
                     + "  " + mc.thePlayer.getHorizontalFacing().getName(), 5, height - 12, 0xFFFFFF);

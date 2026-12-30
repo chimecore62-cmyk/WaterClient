@@ -16,28 +16,34 @@ public class Client {
     public static final KeyBinding ZOOM = new KeyBinding("Zoom", Keyboard.KEY_C, "WaterClient");
     public static final KeyBinding MENU = new KeyBinding("Menu", Keyboard.KEY_RSHIFT, "WaterClient");
 
-    public static final String[] TABS = {"HUD", "Visual", "World", "Move", "FPS", "Cosmetic", "Wings+", "Winter"};
+    public static final String[] TABS = {"HUD", "Visual", "World", "Move", "FPS", "Cosmetic", "Wings", "Winter", "Extra", "Items"};
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
-                    "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl"},
-            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob"},
-            {"NoRain", "WetWorld", "MistFog"},
+                    "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
+                    "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD"},
+            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob",
+                    "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
+                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic"},
+            {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim"},
             {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"},
             {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
             {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings", "RainbowCape", "FireCape", "GalaxyCape", "IceCape",
                     "CatEars", "BunnyEars", "Crown", "Orbit", "Katana", "Backpack", "DoubleHalo"},
-            {"Snowfall", "SnowTrail", "FrostScreen", "SantaHat", "Scarf", "Garland", "IceCrown"}};
+            {"Snowfall", "SnowTrail", "FrostScreen", "SantaHat", "Scarf", "Garland", "IceCrown"},
+            {"TopHat", "WizardHat", "CowboyHat", "MushroomHat", "Headphones", "Glasses", "Antennae", "Unicorn", "ClownNose"},
+            {"Jetpack", "Shield", "Swords", "Quiver", "Saturn", "Balloon", "PetCube", "PetGhost", "OrbitSwords"}};
     private static final List<String> DEFAULT_ON = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping",
-            "TargetHUD", "FullBright", "ToggleSprint", "MaxFPS");
+            "TargetHUD", "Notifications", "FullBright", "ToggleSprint", "MaxFPS");
 
     // переключатели с несколькими вариантами
     public static final String[][] CHOICES = {
             {"Без цвета", "Розовый", "Синий", "Фиолет", "Тёплый", "Изумруд"},
             {"Своё время: нет", "Утро", "Полдень", "Закат", "Ночь", "Полночь"},
             {"Без обоев", "Снегопад", "Звёзды", "Волны", "Сияние обои"},
-            {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"}};
-    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl"};
+            {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"},
+            {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"}};
+    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent"};
 
     private static Configuration config;
 
@@ -48,6 +54,7 @@ public class Client {
     public static void toggle(String name) {
         config.get("modules", name, DEFAULT_ON.contains(name)).set(!on(name));
         config.save();
+        Extra.note(name, on(name));
     }
 
     public static int choice(int i) {
@@ -74,5 +81,6 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Modules());
         MinecraftForge.EVENT_BUS.register(new World3d());
         MinecraftForge.EVENT_BUS.register(new Cosmetics());
+        MinecraftForge.EVENT_BUS.register(new Extra());
     }
 }

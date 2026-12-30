@@ -33,12 +33,14 @@ public class Cosmetics {
         // объёмные предметы
         start(false);
         back(time);
+        Cosmetics2.back(time);
         Mesh.push();
         GlStateManager.translate(0, 1.41, 0);
         GlStateManager.rotate(-look, 0, 1, 0);
         GlStateManager.rotate(-pitch, 1, 0, 0);
         GlStateManager.translate(0, -1.41, 0);
         hats(time);
+        Cosmetics2.hats(time);
         Mesh.pop();
         Mesh.flush();
 

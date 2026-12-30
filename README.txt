@@ -1,5 +1,2 @@
-Watermark для Forge 1.16.5
-
-Сборка на GitHub: вкладка Actions -> Build mod -> последний запуск -> Artifacts -> watermark-mod.
-Jar из скачанного архива положите в .minecraft/mods.
-Настройки: .minecraft/config/watermark-client.toml
+WaterClient для Forge 1.8.9. Правый Shift - меню, C - зум.
+Jar: Actions -> Build mod -> Artifacts -> waterclient-1.8.9

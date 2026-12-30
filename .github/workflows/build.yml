@@ -9,13 +9,14 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 8
+          java-version: |
+            8
+            17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 7.5.1
-          cache-disabled: true
-      - run: gradle build --no-daemon --refresh-dependencies --stacktrace || (sleep 30 && gradle build --no-daemon --refresh-dependencies --stacktrace)
+          gradle-version: 7.6.4
+      - run: gradle build --no-daemon --stacktrace || (sleep 30 && gradle build --no-daemon --stacktrace)
       - uses: actions/upload-artifact@v4
         with:
-          name: watermark-mod
+          name: waterclient-1.8.9
           path: build/libs/*.jar

@@ -9,7 +9,7 @@ import java.io.IOException;
 
 /** Главное меню клиента: анимированный фон в цветах выбранной темы. */
 public class MainMenu extends GuiScreen {
-    private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Настройки", "Моды", "Выход"};
+    private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Аккаунты", "Настройки", "Моды", "Выход"};
     private final float[] glow = new float[BUTTONS.length];
 
     public static class Opener {
@@ -98,8 +98,9 @@ public class MainMenu extends GuiScreen {
             if (mx < width / 2 - 90 || mx >= width / 2 + 90 || my < y || my >= y + step - 5) continue;
             if (i == 0) mc.displayGuiScreen(new GuiSelectWorld(this));
             else if (i == 1) mc.displayGuiScreen(new GuiMultiplayer(this));
-            else if (i == 2) mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
-            else if (i == 3) mc.displayGuiScreen(new GuiModList(this));
+            else if (i == 2) mc.displayGuiScreen(new Accounts(this));
+            else if (i == 3) mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
+            else if (i == 4) mc.displayGuiScreen(new GuiModList(this));
             else mc.shutdown();
         }
     }

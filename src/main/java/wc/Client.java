@@ -16,17 +16,19 @@ public class Client {
     public static final KeyBinding ZOOM = new KeyBinding("Zoom", Keyboard.KEY_C, "WaterClient");
     public static final KeyBinding MENU = new KeyBinding("Menu", Keyboard.KEY_RSHIFT, "WaterClient");
 
-    public static final String[] TABS = {"HUD", "Visual", "World", "Move", "FPS", "Cosmetic", "Wings", "Winter", "Extra", "Items"};
+    public static final String[] TABS = {"HUD", "Visual", "World", "Util", "FPS", "Cosmetic", "Wings", "Winter", "Extra", "Items"};
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
                     "CustomMenu", "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
                     "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
-            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "MotionBlur", "Nametags",
+            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "NoHurtCam", "SmoothZoom", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
+                    "TargetArrow", "Comet", "HotbarGlow", "DayCycle", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
                     "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
-            {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim"},
+            {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP",
+                    "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats"},
             {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"},
             {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
             {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings", "RainbowCape", "FireCape", "GalaxyCape", "IceCape",
@@ -201,6 +203,7 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Effects());
         MinecraftForge.EVENT_BUS.register(new Blur());
         MinecraftForge.EVENT_BUS.register(new Phone());
+        MinecraftForge.EVENT_BUS.register(new Utility());
         MinecraftForge.EVENT_BUS.register(new MainMenu.Opener());
     }
 }

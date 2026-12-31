@@ -16,13 +16,16 @@ import java.util.*;
 
 /** ClickGUI по макету 1024x576. */
 public class WaterGui extends GuiScreen {
-    private static final String[] CATEGORIES = {"Combat", "Movement", "Render", "Visuals", "Cosmetics", "World", "Player", "Configs"};
+    private static final String[] CATEGORIES = {"Combat", "Movement", "Render", "Visuals", "Cosmetics", "World", "Utility", "Configs"};
     private static final String[] COMBAT = {"TargetHUD", "HitEffect", "HitWave", "KillWave", "HitSound", "KillSound", "KillLightning", "KillBeam",
             "TargetEffect", "Ghosts", "Hitmarker", "Combo", "HitDistance", "Crosshair", "DotCrosshair", "CircleCrosshair"};
-    private static final String[] MOVEMENT = {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim"};
+    private static final String[] MOVEMENT = {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "SmoothZoom"};
     private static final String[] VISUALS = {"ChinaHat", "JumpCircle", "BlockOverlay", "DamageNumbers", "MotionBlur", "Breadcrumbs", "Nametags",
-            "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow"};
-    private static final String[] PLAYER = {"FullBright", "NoFire", "NoFog", "NoBob"};
+            "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
+            "TargetArrow", "Comet", "HotbarGlow"};
+    private static final String[] PLAYER = {"AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
+            "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats",
+            "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam"};
     private static final String[] WORLD = {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall", "SnowTrail", "FrostScreen"};
 
     private static final String[] GROUPS = {"WINGS", "CAPES", "HATS", "BODY", "AURA", "PETS"};
@@ -134,13 +137,17 @@ public class WaterGui extends GuiScreen {
         if (category == 1) return Arrays.asList(MOVEMENT);
         if (category == 3) return Arrays.asList(VISUALS);
         if (category == 4) return cosmetics;
-        if (category == 5) return Arrays.asList(WORLD);
+        if (category == 5) {
+            List<String> list = new ArrayList<String>(Arrays.asList(WORLD));
+            list.add("DayCycle");
+            return list;
+        }
         if (category == 6) return Arrays.asList(PLAYER);
         if (category == 2) {
             // всё, что не попало в другие разделы
             for (String n : all) {
                 if (!Arrays.asList(COMBAT).contains(n) && !Arrays.asList(MOVEMENT).contains(n) && !Arrays.asList(VISUALS).contains(n)
-                        && !Arrays.asList(WORLD).contains(n) && !Arrays.asList(PLAYER).contains(n) && !cosmetics.contains(n)) out.add(n);
+                        && !Arrays.asList(WORLD).contains(n) && !n.equals("DayCycle") && !Arrays.asList(PLAYER).contains(n) && !cosmetics.contains(n)) out.add(n);
             }
         }
         return out;

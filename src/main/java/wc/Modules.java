@@ -23,6 +23,7 @@ public class Modules {
     private final Set<KeyBinding> held = new HashSet<KeyBinding>();
     private final Map<String, Object> old = new HashMap<String, Object>();
     private boolean bright;
+    private float zoom = 1;
     private float gamma = 1;
 
     // клавишу отпускаем только если зажимали её сами
@@ -114,7 +115,9 @@ public class Modules {
 
     @SubscribeEvent
     public void onFov(EntityViewRenderEvent.FOVModifier e) {
-        if (Client.ZOOM.isKeyDown()) e.setFOV(e.getFOV() / 4);
+        float wanted = Client.ZOOM.isKeyDown() ? 4 : 1;
+        zoom = Client.on("SmoothZoom") ? zoom + (wanted - zoom) * 0.12f : wanted;
+        if (zoom > 1.01f) e.setFOV(e.getFOV() / zoom);
     }
 
     @SubscribeEvent

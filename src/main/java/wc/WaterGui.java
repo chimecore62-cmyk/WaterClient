@@ -28,7 +28,7 @@ public class WaterGui extends GuiScreen {
             "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam"};
     private static final String[] WORLD = {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall", "SnowTrail", "FrostScreen"};
 
-    private static final String[] GROUPS = {"WINGS", "CAPES", "HATS", "BODY", "AURA", "PETS"};
+    private static final String[] GROUPS = {"WINGS", "CAPES", "HATS", "BODY", "AURA", "PETS", "NY"};
     private static final String[][] ITEMS = {
             {"AngelWings", "DemonWings", "AuroraWings", "ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings"},
             {"Cape", "RainbowCape", "FireCape", "GalaxyCape", "IceCape"},
@@ -36,7 +36,9 @@ public class WaterGui extends GuiScreen {
                     "CowboyHat", "MushroomHat", "Headphones", "Glasses", "Antennae", "Unicorn", "ClownNose"},
             {"Katana", "Swords", "Shield", "Quiver", "Backpack", "Jetpack", "Tail", "Scarf"},
             {"Aura", "Orbit", "Saturn", "Garland", "OrbitSwords", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
-            {"PetCube", "PetGhost", "Balloon"}};
+            {"PetCube", "PetGhost", "Balloon"},
+            {"SnowmanPet", "TreeBack", "DeerAntlers", "RedNose", "ElfHat", "GiftBag", "CandyCanes", "StarCrown", "SnowflakeWings",
+                    "TinselAura", "NumbersOrbit", "Fireworks"}};
 
     // тема: акцент слева, акцент справа, фон окна, карточка, текст
     static final int[][] THEMES = {
@@ -51,7 +53,9 @@ public class WaterGui extends GuiScreen {
             {0xFF39FF14, 0xFF00E5FF, 0xF007090A, 0xF011161A, 0xFFFFFFFF},
             {0xFFFF7AB8, 0xFFFF4D7D, 0xF024141C, 0xF0321C27, 0xFFFFFFFF},
             {0xFF3EE6A8, 0xFF2BB3A3, 0xF00F1D1A, 0xF0172B27, 0xFFFFFFFF},
-            {0xFFFF3B4E, 0xFF9B1C2C, 0xF0150C0E, 0xF0221316, 0xFFFFFFFF}};
+            {0xFFFF3B4E, 0xFF9B1C2C, 0xF0150C0E, 0xF0221316, 0xFFFFFFFF},
+            {0xFFFF3B4E, 0xFF22B455, 0xF0101C16, 0xF01A2A20, 0xFFFFFFFF},
+            {0xFF9BE8FF, 0xFF5A9BFF, 0xF0101A2E, 0xF01A2842, 0xFFFFFFFF}};
 
     private static int category = 3, group = 0;
     private static float scroll, itemScroll;
@@ -363,6 +367,10 @@ public class WaterGui extends GuiScreen {
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(155, 74, 0);
+        Gifts.garland(715, 0);
+        GlStateManager.popMatrix();
         if (showPreview()) preview(mx, my, t, line, text, dim);
         if (list >= 0) {
             Gfx.rect(155, 79, 715, 418, 12, 0xC0000000);
@@ -398,10 +406,10 @@ public class WaterGui extends GuiScreen {
         }
         float x = 686;
         for (int i = 0; i < GROUPS.length; i++) {
-            Gfx.text(GROUPS[i], x, 372, 7.6f, i == group ? text : dim, true);
-            float w = Gfx.width(GROUPS[i], 7.6f, true);
+            Gfx.text(GROUPS[i], x, 372, 7f, i == group ? text : dim, true);
+            float w = Gfx.width(GROUPS[i], 7f, true);
             if (i == group) Gfx.gradient(x, 384, w, 1.5, 0.7, t[0], t[1]);
-            x += w + 7;
+            x += w + 4;
         }
         String[] items = ITEMS[group];
         itemScroll = Math.max(0, Math.min(itemScroll, items.length - 3));
@@ -416,7 +424,7 @@ public class WaterGui extends GuiScreen {
             int kind = Math.abs(name.hashCode()) % 3;
             Gfx.text(rare[kind], 710, y + 12, 7, new int[]{0xFFF5B942, 0xFFC084FC, 0xFFF472B6}[kind], false);
             Gfx.outline(799, y + 6, 49, 12, 3, on ? 0xFF34D399 : dim, on ? 0xFF34D399 : dim, 1, line);
-            String state = on ? "EQUIPPED" : "EQUIP";
+            String state = Gifts.locked(name) ? "IN GIFT" : on ? "EQUIPPED" : "EQUIP";
             Gfx.text(state, 823.5f - Gfx.width(state, 7.5f, true) / 2, y + 7, 7.5f, on ? 0xFF34D399 : dim, true);
         }
     }
@@ -532,12 +540,12 @@ public class WaterGui extends GuiScreen {
         }
         float x = 686;
         for (int i = 0; showPreview() && i < GROUPS.length; i++) {
-            float w = Gfx.width(GROUPS[i], 7.6f, true);
+            float w = Gfx.width(GROUPS[i], 7f, true);
             if (in(mx, my, x - 3, 369, w + 6, 18)) {
                 group = i;
                 itemScroll = 0;
             }
-            x += w + 7;
+            x += w + 4;
         }
         for (int r = 0; showPreview() && r < 3 && r + (int) itemScroll < ITEMS[group].length; r++) {
             if (in(mx, my, 685, 394 + r * 27, 168, 24)) equip(ITEMS[group][r + (int) itemScroll]);

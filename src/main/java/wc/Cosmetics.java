@@ -37,6 +37,7 @@ public class Cosmetics {
         Mesh.pz = 0.18;
         back(time);
         Cosmetics2.back(time);
+        NewYear.back(time);
         Mesh.push();
         GlStateManager.translate(0, 1.41, 0);
         GlStateManager.rotate(-look, 0, 1, 0);
@@ -46,6 +47,7 @@ public class Cosmetics {
         Mesh.pz = 0;
         hats(time);
         Cosmetics2.hats(time);
+        NewYear.hats(time);
         Mesh.pop();
         Mesh.flush();
 

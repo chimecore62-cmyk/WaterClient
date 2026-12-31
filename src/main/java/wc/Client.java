@@ -20,7 +20,7 @@ public class Client {
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
-                    "CustomMenu", "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
+                    "CustomMenu", "TopGarland", "GiftCounter", "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
                     "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "NoHurtCam", "SmoothZoom", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
                     "TargetArrow", "Comet", "HotbarGlow", "DayCycle", "MotionBlur", "Nametags",
@@ -33,11 +33,12 @@ public class Client {
             {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
             {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings", "RainbowCape", "FireCape", "GalaxyCape", "IceCape",
                     "CatEars", "BunnyEars", "Crown", "Orbit", "Katana", "Backpack", "DoubleHalo"},
-            {"Snowfall", "SnowTrail", "FrostScreen", "SantaHat", "Scarf", "Garland", "IceCrown"},
+            {"Snowfall", "SnowTrail", "FrostScreen", "SantaHat", "Scarf", "Garland", "IceCrown", "SnowmanPet", "TreeBack", "DeerAntlers", "RedNose", "ElfHat", "GiftBag",
+                    "CandyCanes", "StarCrown", "SnowflakeWings", "TinselAura", "NumbersOrbit", "Fireworks"},
             {"TopHat", "WizardHat", "CowboyHat", "MushroomHat", "Headphones", "Glasses", "Antennae", "Unicorn", "ClownNose"},
             {"Jetpack", "Shield", "Swords", "Quiver", "Saturn", "Balloon", "PetCube", "PetGhost", "OrbitSwords"}};
     private static final List<String> DEFAULT_ON = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping",
-            "TargetHUD", "Notifications", "HudBlur", "CustomMenu", "FullBright", "ToggleSprint", "MaxFPS");
+            "TargetHUD", "Notifications", "HudBlur", "CustomMenu", "TopGarland", "GiftCounter", "Snowfall", "SantaHat", "FullBright", "ToggleSprint", "MaxFPS");
 
     // переключатели с несколькими вариантами
     public static final String[][] CHOICES = {
@@ -49,8 +50,8 @@ public class Client {
             {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
             {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно", "GUI: Water широкий", "GUI: Water крупный", "GUI: Water стекло"},
             {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light",
-                    "Тема: TG Night", "Тема: TG Day", "Тема: TG Tinted", "Тема: Neon", "Тема: Rose", "Тема: Mint", "Тема: Blood"},
-            {"Марка: стекло", "Марка: обводка", "Марка: градиент", "Марка: минимал", "Марка: капсулы", "Марка: неон", "Марка: telegram", "Марка: карточка"},
+                    "Тема: TG Night", "Тема: TG Day", "Тема: TG Tinted", "Тема: Neon", "Тема: Rose", "Тема: Mint", "Тема: Blood", "Тема: New Year", "Тема: Снежная"},
+            {"Марка: стекло", "Марка: обводка", "Марка: градиент", "Марка: минимал", "Марка: капсулы", "Марка: неон", "Марка: telegram", "Марка: карточка", "Марка: новогодняя"},
             {"Стекло: капля", "Стекло: матовое", "Стекло: аква", "Стекло: полночь", "Стекло: закат", "Стекло: мята", "Стекло: роза", "Стекло: призма", "Стекло: неон", "Стекло: обсидиан"}};
     public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme", "mark", "glass"};
 
@@ -159,11 +160,24 @@ public class Client {
         net.minecraft.client.renderer.GlStateManager.translate(-b[0], -b[1], 0);
     }
 
+    public static int gift(String key, int standard) {
+        return config.get("gifts", key, standard).getInt();
+    }
+
+    public static void setGift(String key, int value) {
+        config.get("gifts", key, 0).set(value);
+    }
+
     public static boolean on(String name) {
+        if (Gifts.locked(name)) return false;
         return config.get("modules", name, DEFAULT_ON.contains(name)).getBoolean();
     }
 
     public static void toggle(String name) {
+        if (Gifts.locked(name)) {
+            Extra.note(WaterGui.label(name) + " лежит в подарке и пока", false);
+            return;
+        }
         config.get("modules", name, DEFAULT_ON.contains(name)).set(!on(name));
         config.save();
         Extra.note(name, on(name));
@@ -187,6 +201,12 @@ public class Client {
     public void preInit(FMLPreInitializationEvent event) {
         config = new Configuration(event.getSuggestedConfigurationFile());
         config.load();
+        if (!config.hasKey("gifts", "newyear2027")) {
+            choose(7, 12);
+            choose(8, 8);
+            setGift("newyear2027", 1);
+            config.save();
+        }
     }
 
     @Mod.EventHandler
@@ -204,6 +224,7 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Blur());
         MinecraftForge.EVENT_BUS.register(new Phone());
         MinecraftForge.EVENT_BUS.register(new Utility());
+        MinecraftForge.EVENT_BUS.register(new Gifts());
         MinecraftForge.EVENT_BUS.register(new MainMenu.Opener());
     }
 }

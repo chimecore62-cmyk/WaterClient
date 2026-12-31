@@ -33,6 +33,15 @@ public class Marks {
             Gfx.gradient(x, y, w, 2, 0, a, b);
         }
 
+        if (style == 8) {
+            Gfx.gradient(x, y, w, 22, 11, 0xF0C02038, 0xF0148A40);
+            Gfx.outline(x, y, w, 22, 11, 0xFFFFD860, 0xFFFFD860, 1, 2);
+            // снежная шапка и снежинки
+            for (int i = 8; i < w - 10; i += 9) Gfx.rect(x + i, y - 2, 11, 4 + (i % 2) * 2, 2, 0xFFFFFFFF);
+            double t = System.currentTimeMillis() / 700.0;
+            for (int i = 0; i < 5; i++) Gfx.rect(x + (i * 37) % w, y + 4 + (t * 6 + i * 7) % 16, 2, 2, 1, 0x90FFFFFF);
+        }
+
         if (style == 3) {
             Gfx.text(name, x + 29, y + 5, 10, 0xFF000000, true);
             Gfx.text(name, x + 28, y + 4, 10, a, true);
@@ -40,7 +49,8 @@ public class Marks {
             return;
         }
         Gfx.rect(x + 4, y + 3, 16, 16, 8, style == 2 ? 0x50FFFFFF : a);
-        Gfx.text("W", x + 12 - Gfx.width("W", 10, true) / 2, y + 4, 10, textColor, true);
+        String icon = style == 8 ? "27" : "W";
+        Gfx.text(icon, x + 12 - Gfx.width(icon, 9, true) / 2, y + 4.5f, 9, textColor, true);
         Gfx.text(name, x + 25, y + 4, 10, textColor, true);
         float px = x + 25 + nw + 12;
         for (int i = 0; i < 3; i++) Gfx.rect(px + i * 3, y + 13 - i * 2.5, 2, 3 + i * 2.5, 0.5, 0xFF6EE7B7);

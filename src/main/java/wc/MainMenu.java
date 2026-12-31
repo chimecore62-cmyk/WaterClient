@@ -9,7 +9,7 @@ import java.io.IOException;
 
 /** Главное меню клиента: анимированный фон в цветах выбранной темы. */
 public class MainMenu extends GuiScreen {
-    private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Аккаунты", "Настройки", "Моды", "Выход"};
+    private static final String[] BUTTONS = {"Одиночная игра", "Сетевая игра", "Аккаунты", "Настройки", "Подарки", "Моды", "Выход"};
     private final float[] glow = new float[BUTTONS.length];
 
     public static class Opener {

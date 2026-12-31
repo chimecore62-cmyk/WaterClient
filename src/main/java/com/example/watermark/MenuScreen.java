@@ -12,7 +12,8 @@ import java.util.List;
 public class MenuScreen extends Screen {
     private static final String[] TITLES = {"HUD", "Visual", "Move", "FPS", "Cosmetic", "Winter", "Glass", "Wings+", "World"};
     private static final String[] LAYOUTS = {"Окно", "Боковая", "Колонки"};
-    private static int tab = 0;
+    private static int tab = 0, scroll = 0;
+    private double dragged;
 
     private static class Item {
         final float x, y, w, h;
@@ -42,7 +43,7 @@ public class MenuScreen extends Screen {
     }
 
     private static void add(List<Entry> list, String name, BooleanValue v) {
-        list.add(new Entry(name, v.get(), true, () -> { v.set(!v.get()); v.save(); }));
+        list.add(new Entry(name, v.get(), true, () -> { v.set(!v.get()); v.save(); Notify.push(name, v.get()); }));
     }
 
     private static void extras(List<Entry> list, String... names) {
@@ -69,6 +70,10 @@ public class MenuScreen extends Screen {
             add(l, "TargetHUD", WatermarkConfig.TARGET);
             extras(l, WatermarkConfig.HUD2);
             add(l, "MainMenu", WatermarkConfig.MAINMENU);
+            add(l, "HudBlur", WatermarkConfig.HUDBLUR);
+            choices(l, Gfx.THEMES, WatermarkConfig.THEME);
+            choices(l, WatermarkRenderer.STYLES, WatermarkConfig.MARK);
+            choices(l, Gfx.GLASS, WatermarkConfig.GLASSHUD);
         } else if (t == 1) {
             add(l, "Rainbow", WatermarkConfig.RAINBOW);
             add(l, "FullBright", WatermarkConfig.FULLBRIGHT);
@@ -159,12 +164,14 @@ public class MenuScreen extends Screen {
             int n = c;
             float x = mode == 0 ? l + 8 + c * 52 : l + 8;
             float y = mode == 0 ? t + 24 : t + 26 + c * 20;
-            items.add(new Item(x, y, mode == 0 ? 50 : 66, 16, TITLES[c], tab == c, false, () -> tab = n));
+            items.add(new Item(x, y, mode == 0 ? 50 : 66, 16, TITLES[c], tab == c, false, () -> { tab = n; scroll = 0; }));
         }
         List<Entry> list = entries(tab);
         int cols = mode == 0 ? 3 : 2;
-        for (int i = 0; i < list.size(); i++) {
-            Entry e = list.get(i);
+        int rows = mode == 0 ? 9 : 14;
+        scroll = Math.max(0, Math.min(scroll, (list.size() + cols - 1) / cols - rows));
+        for (int i = 0; i < rows * cols && i + scroll * cols < list.size(); i++) {
+            Entry e = list.get(i + scroll * cols);
             float x = mode == 0 ? l + 8 + (i % cols) * 157 : l + 80 + (i % cols) * 133;
             float y = mode == 0 ? t + 46 + (i / cols) * 21 : t + 26 + (i / cols) * 18;
             items.add(new Item(x, y, mode == 0 ? 153 : 129, mode == 0 ? 18 : 16, e.name, e.on, e.toggle, e.click));
@@ -214,6 +221,26 @@ public class MenuScreen extends Screen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        scroll -= (int) Math.signum(delta);
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        dragged += dragY;
+        while (dragged > 18) {
+            scroll--;
+            dragged -= 18;
+        }
+        while (dragged < -18) {
+            scroll++;
+            dragged += 18;
+        }
+        return true;
     }
 
     @Override

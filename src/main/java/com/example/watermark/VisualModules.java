@@ -74,7 +74,8 @@ public class VisualModules {
             String info = String.format("FPS: %d  XYZ: %d %d %d  %s", fps,
                     (int) Math.floor(mc.player.getX()), (int) Math.floor(mc.player.getY()),
                     (int) Math.floor(mc.player.getZ()), mc.player.getDirection().getName());
-            mc.font.drawShadow(ms, info, 5, height - 12, 0xFFFFFF);
+            Gfx.glass(ms, 3, height - 19, Gfx.width(info, 9, false) + 12, 16, 6, 0x90101018);
+            Gfx.text(ms, info, 9, height - 18, 9, 0xFFFFFFFF, false);
         }
 
         if (WatermarkConfig.KEYSTROKES.get()) {
@@ -103,8 +104,8 @@ public class VisualModules {
 
     private static void key(MatrixStack ms, String label, int x, int y, int w, KeyBinding key) {
         boolean down = key.isDown();
-        AbstractGui.fill(ms, x, y, x + w, y + 20, down ? 0xAAFFFFFF : 0x66000000);
-        Minecraft mc = Minecraft.getInstance();
-        mc.font.draw(ms, label, x + (w - mc.font.width(label)) / 2f, y + 6, down ? 0x000000 : 0xFFFFFF);
+        Gfx.glass(ms, x, y, w, 20, 5, down ? 0xD0FFFFFF : 0x80101018);
+        if (down) Gfx.outline(ms, x, y, w, 20, 5, Gfx.a(), Gfx.b());
+        Gfx.text(ms, label, x + (w - Gfx.width(label, 9, true)) / 2, y + 4, 9, down ? 0xFF101018 : 0xFFFFFFFF, true);
     }
 }

@@ -88,8 +88,11 @@ public class ExtraModules {
 
         int y = 5;
         for (String line : lines) {
-            mc.font.drawShadow(ms, line, width - mc.font.width(line) - 5, y, 0xFFFFFF);
-            y += 10;
+            float w = Gfx.width(line, 9, false) + 14;
+            Gfx.glass(ms, width - w - 4, y - 1, w, 15, 5, 0x90101018);
+            Gfx.rect(ms, width - 7, y + 2, 1.5f, 9, 0.7f, Gfx.a());
+            Gfx.text(ms, line, width - w + 1, y - 1, 9, 0xFFFFFFFF, false);
+            y += 17;
         }
     }
 }

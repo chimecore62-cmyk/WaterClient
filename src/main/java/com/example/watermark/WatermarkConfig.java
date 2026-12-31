@@ -8,7 +8,7 @@ public class WatermarkConfig {
     public static final ForgeConfigSpec.IntValue X;
     public static final ForgeConfigSpec.IntValue Y;
     public static final ForgeConfigSpec.BooleanValue RAINBOW;
-    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, MAINMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
+    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, HUDBLUR, MAINMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
     public static final ForgeConfigSpec.BooleanValue SPRINT, PING, CLOCK, SPEED, POTIONS, TARGET, CROSSHAIR, NORAIN;
 
     public static final ForgeConfigSpec.BooleanValue TRAIL, JUMPCIRCLE, NIGHT, NOFOG, LOWFIRE;
@@ -17,7 +17,7 @@ public class WatermarkConfig {
     public static final ForgeConfigSpec.IntValue STYLE, LAYOUT, SKY, GIRL;
     public static final String[] WINTER = {"Snowfall", "SnowTrail", "FrostScreen", "SantaHat", "Scarf", "Garland", "IceCrown"};
 
-    public static final ForgeConfigSpec.IntValue TINT, TIME, WALL;
+    public static final ForgeConfigSpec.IntValue TINT, TIME, WALL, THEME, MARK, GLASSHUD;
     public static final String[] WORLD = {"WetWorld", "MistFog", "Prediction", "HitWave", "KillWave"};
     public static final String[] COSMETIC2 = {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings",
             "RainbowCape", "FireCape", "GalaxyCape", "IceCape", "CatEars", "BunnyEars", "Crown", "Orbit", "Katana", "Backpack", "DoubleHalo"};
@@ -43,6 +43,7 @@ public class WatermarkConfig {
         b.push("modules");
         MAXFPS = b.define("maxFps", true);
         LITEMENU = b.define("liteMenu", true);
+        HUDBLUR = b.define("hudBlur", true);
         MAINMENU = b.define("customMainMenu", true);
         INFO = b.define("fpsAndCoords", true);
         KEYSTROKES = b.define("keystrokesAndCps", true);
@@ -76,6 +77,9 @@ public class WatermarkConfig {
         TINT = b.defineInRange("worldColor", 0, 0, 5);
         TIME = b.defineInRange("worldTime", 0, 0, 5);
         WALL = b.defineInRange("wallpaper", 1, 0, 4);
+        THEME = b.defineInRange("hudTheme", 0, 0, 7);
+        MARK = b.defineInRange("watermarkStyle", 0, 0, 7);
+        GLASSHUD = b.defineInRange("hudGlass", 0, 0, 6);
         b.push("glass");
         STYLE = b.defineInRange("style", 0, 0, 9);
         LAYOUT = b.defineInRange("layout", 0, 0, 2);

@@ -22,10 +22,12 @@ public class WaterGui extends GuiScreen {
     private static final String[] MOVEMENT = {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "SmoothZoom"};
     private static final String[] VISUALS = {"ChinaHat", "JumpCircle", "BlockOverlay", "DamageNumbers", "MotionBlur", "Breadcrumbs", "Nametags",
             "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
-            "TargetArrow", "Comet", "HotbarGlow"};
+            "TargetArrow", "Comet", "HotbarGlow",
+            "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders"};
     private static final String[] PLAYER = {"AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
             "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats",
-            "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam"};
+            "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam",
+            "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"};
     private static final String[] WORLD = {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall", "SnowTrail", "FrostScreen"};
 
     private static final String[] GROUPS = {"WINGS", "CAPES", "HATS", "BODY", "AURA", "PETS", "NY"};

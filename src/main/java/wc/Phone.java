@@ -16,7 +16,7 @@ public class Phone {
     @SubscribeEvent
     public void onClick(GuiScreenEvent.ActionPerformedEvent.Post e) {
         if (e.gui instanceof GuiIngameMenu && e.button.id == 77001) {
-            Minecraft.getMinecraft().displayGuiScreen(Client.choice(6) == 0 ? new WaterGui() : new Menu());
+            Minecraft.getMinecraft().displayGuiScreen(Client.water() ? new WaterGui() : new Menu());
         }
     }
 }

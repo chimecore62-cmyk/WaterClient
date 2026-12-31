@@ -72,6 +72,31 @@ public class WaterGui extends GuiScreen {
         return Math.min(width / 725f, height / 428f);
     }
 
+    // у вариантов 4-6: без превью / больше колонок / крупнее
+    private boolean showPreview() {
+        return Client.choice(6) == 0 || Client.choice(6) == 6;
+    }
+
+    private int columns() {
+        return Client.choice(6) == 4 ? 4 : 3;
+    }
+
+    private float areaWidth() {
+        return showPreview() ? 393 : 588;
+    }
+
+    private float zoom() {
+        return areaWidth() / (columns() * 133.5f - 6.5f);
+    }
+
+    private float localX(float mx) {
+        return 270 + (mx - 270) / zoom();
+    }
+
+    private float localY(float my) {
+        return 177 + (my - 177) / zoom();
+    }
+
     private float originX() {
         return width / 2f - 512.5f * scale();
     }
@@ -127,20 +152,22 @@ public class WaterGui extends GuiScreen {
 
     private List<Card> cards() {
         List<Card> list = new ArrayList<Card>();
-        float[] bottom = {177, 177, 177};
+        float[] bottom = new float[columns()];
+        Arrays.fill(bottom, 177);
         for (String name : modules()) {
             Card c = new Card(name);
             c.h = 28;
             for (String s : Client.settings(name)) c.h += rowHeight(s);
             int col = 0;
-            for (int i = 1; i < 3; i++) if (bottom[i] < bottom[col]) col = i;
+            for (int i = 1; i < bottom.length; i++) if (bottom[i] < bottom[col]) col = i;
             c.x = 270 + col * 133.5f;
             c.y = bottom[col] - scroll;
             bottom[col] += c.h + 6;
             list.add(c);
         }
-        float max = Math.max(bottom[0], Math.max(bottom[1], bottom[2]));
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, max - 490)));
+        float max = 0;
+        for (float b : bottom) max = Math.max(max, b);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, max - 177 - 313 / zoom())));
         return list;
     }
 
@@ -235,7 +262,7 @@ public class WaterGui extends GuiScreen {
 
         // тень, окно и градиентная рамка
         for (int i = 8; i > 0; i -= 2) Gfx.rect(155 - i, 79 - i + 3, 715 + i * 2, 418 + i * 2, 12 + i, 0x14000000);
-        Gfx.rect(155, 79, 715, 418, 12, t[2]);
+        Gfx.rect(155, 79, 715, 418, 12, Client.choice(6) == 6 ? t[2] & 0x00FFFFFF | 0x80000000 : t[2]);
         Gfx.outline(155, 79, 715, 418, 12, t[0], t[1], 2, line);
 
         // капля
@@ -254,7 +281,7 @@ public class WaterGui extends GuiScreen {
         Gfx.text(search.isEmpty() && !typing ? "Search modules..." : search + (typing ? "_" : ""), 283, 122, 9.5f, search.isEmpty() ? dim : text, false);
 
         Gfx.rect(629, 120, 116, 17, 4, 0x40808898);
-        Gfx.text("Config: Default (Auto-Save)", 634, 123, 8.2f, text, false);
+        Gfx.text(Client.CHOICES[6][Client.choice(6)], 634, 123, 8.2f, text, false);
         Gfx.rect(752, 120, 106, 17, 4, 0x40808898);
         String themeName = Client.CHOICES[7][Client.choice(7)].replace("Тема: ", "");
         Gfx.text("Themes: " + themeName, 757, 123, 8.2f, text, false);
@@ -278,20 +305,24 @@ public class WaterGui extends GuiScreen {
         Gfx.text(search.isEmpty() ? CATEGORIES[category] : "Search", 270, 152, 14, text, true);
 
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        scissor(266, 176, 405, 314);
+        scissor(266, 176, areaWidth() + 12, 314);
         if (category == 7 && search.isEmpty()) {
-            for (int g = 0; g < 9; g++) {
+            for (int g = 0; g < 10; g++) {
                 float x = 270 + g % 3 * 133.5f, y = 177 + g / 3 * 56;
                 Gfx.rect(x, y, 127, 50, 6, t[3]);
-                Gfx.text(new String[]{"World Color", "Time", "Wallpaper", "HUD Girl", "Accent", "Sky Shader", "GUI Style", "Theme", "Watermark"}[g], x + 8, y + 6, 10, text, true);
+                Gfx.text(new String[]{"World Color", "Time", "Wallpaper", "HUD Girl", "Accent", "Sky Shader", "GUI Style", "Theme", "Watermark", "Glass"}[g], x + 8, y + 6, 10, text, true);
                 Gfx.rect(x + 8, y + 25, 111, 17, 4, 0x40808898);
                 Gfx.text(Client.CHOICES[g][Client.choice(g)], x + 13, y + 28, 8.5f, text, false);
             }
         } else {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(270, 177, 0);
+            GlStateManager.scale(zoom(), zoom(), 1);
+            GlStateManager.translate(-270, -177, 0);
             for (Card c : cards()) {
-                if (c.y > 492 || c.y + c.h < 174) continue;
+                if (c.y > 177 + 315 / zoom() || c.y + c.h < 174) continue;
                 boolean on = Client.on(c.name);
-                Gfx.rect(c.x, c.y, 127, c.h, 6, t[3]);
+                Gfx.rect(c.x, c.y, 127, c.h, 6, Client.choice(6) == 6 ? t[3] & 0x00FFFFFF | 0x70000000 : t[3]);
                 Gfx.outline(c.x, c.y, 127, c.h, 6, 0x28FFFFFF, 0x28FFFFFF, 1, line);
                 Gfx.rect(c.x + 8, c.y + 9, 6, 6, 3, on ? t[0] : dim);
                 String title = label(c.name);
@@ -321,13 +352,14 @@ public class WaterGui extends GuiScreen {
                     y += rowHeight(s);
                 }
             }
+            GlStateManager.popMatrix();
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
-        preview(mx, my, t, line, text, dim);
+        if (showPreview()) preview(mx, my, t, line, text, dim);
         if (list >= 0) {
             Gfx.rect(155, 79, 715, 418, 12, 0xC0000000);
-            Gfx.text(list == 7 ? "Выбери тему" : "Выбери ватермарку", 340, 120, 16, 0xFFFFFFFF, true);
+            Gfx.text(list == 7 ? "Выбери тему" : list == 6 ? "Выбери ClickGUI" : list == 8 ? "Выбери ватермарку" : "Выбери стекло", 340, 120, 16, 0xFFFFFFFF, true);
             for (int i = 0; i < Client.CHOICES[list].length; i++) {
                 float[] b = option(i);
                 if (list == 7) Gfx.gradient(b[0], b[1], b[2], b[3], 7, THEMES[i][0], THEMES[i][1]);
@@ -391,7 +423,7 @@ public class WaterGui extends GuiScreen {
 
     private void slide(float mx) {
         int[] r = range(dragSetting);
-        int v = r[0] + Math.round((r[1] - r[0]) * Math.max(0, Math.min(1, (mx - dragX) / dragW)));
+        int v = r[0] + Math.round((r[1] - r[0]) * Math.max(0, Math.min(1, (localX(mx) - dragX) / dragW)));
         Client.set(dragName, dragSetting, v);
     }
 
@@ -413,7 +445,9 @@ public class WaterGui extends GuiScreen {
     }
 
     private boolean startSlider(float mx, float my) {
-        if (!in(mx, my, 266, 176, 405, 314) || category == 7 && search.isEmpty()) return false;
+        if (!in(mx, my, 266, 176, areaWidth() + 12, 314) || category == 7 && search.isEmpty()) return false;
+        mx = localX(mx);
+        my = localY(my);
         for (Card c : cards()) {
             float y = c.y + 24;
             for (String s : Client.settings(c.name)) {
@@ -437,7 +471,7 @@ public class WaterGui extends GuiScreen {
         if (!moved || list >= 0) return;
         float dy = (mouseY - lastY) / scale();
         lastY = mouseY;
-        if ((pressX - originX()) / scale() > 675) {
+        if (showPreview() && (pressX - originX()) / scale() > 675) {
             dragged += dy;
             while (dragged > 27) {
                 itemScroll--;
@@ -448,7 +482,7 @@ public class WaterGui extends GuiScreen {
                 dragged += 27;
             }
         } else {
-            scroll -= dy;
+            scroll -= dy / zoom();
         }
     }
 
@@ -462,7 +496,10 @@ public class WaterGui extends GuiScreen {
         if (list >= 0) {
             for (int i = 0; i < Client.CHOICES[list].length; i++) {
                 float[] b = option(i);
-                if (in(mx, my, b[0], b[1], b[2], b[3])) Client.choose(list, i);
+                if (in(mx, my, b[0], b[1], b[2], b[3])) {
+                    Client.choose(list, i);
+                    if (list == 6 && !Client.water()) mc.displayGuiScreen(new Menu());
+                }
             }
             list = -1;
             return;
@@ -471,7 +508,10 @@ public class WaterGui extends GuiScreen {
             list = 7;
             return;
         }
-        if (in(mx, my, 629, 120, 116, 17)) Client.save();
+        if (in(mx, my, 629, 120, 116, 17)) {
+            list = 6;
+            return;
+        }
         for (int i = 0; i < CATEGORIES.length; i++) {
             if (in(mx, my, 163, 157 + i * 25.5f, 89, 22)) {
                 category = i;
@@ -480,7 +520,7 @@ public class WaterGui extends GuiScreen {
             }
         }
         float x = 686;
-        for (int i = 0; i < GROUPS.length; i++) {
+        for (int i = 0; showPreview() && i < GROUPS.length; i++) {
             float w = Gfx.width(GROUPS[i], 7.6f, true);
             if (in(mx, my, x - 3, 369, w + 6, 18)) {
                 group = i;
@@ -488,14 +528,14 @@ public class WaterGui extends GuiScreen {
             }
             x += w + 7;
         }
-        for (int r = 0; r < 3 && r + (int) itemScroll < ITEMS[group].length; r++) {
+        for (int r = 0; showPreview() && r < 3 && r + (int) itemScroll < ITEMS[group].length; r++) {
             if (in(mx, my, 685, 394 + r * 27, 168, 24)) equip(ITEMS[group][r + (int) itemScroll]);
         }
-        if (!in(mx, my, 266, 176, 405, 314)) return;
+        if (!in(mx, my, 266, 176, areaWidth() + 12, 314)) return;
         if (category == 7 && search.isEmpty()) {
-            for (int g = 0; g < 9; g++) {
+            for (int g = 0; g < 10; g++) {
                 if (!in(mx, my, 270 + g % 3 * 133.5f, 177 + g / 3 * 56, 127, 50)) continue;
-                if (g >= 7) {
+                if (g >= 6) {
                     list = g;
                     return;
                 }
@@ -504,6 +544,8 @@ public class WaterGui extends GuiScreen {
             }
             return;
         }
+        mx = localX(mx);
+        my = localY(my);
         for (Card c : cards()) {
             if (!in(mx, my, c.x, c.y, 127, c.h)) continue;
             if (my < c.y + 24) {
@@ -540,7 +582,7 @@ public class WaterGui extends GuiScreen {
         int wheel = Mouse.getEventDWheel();
         if (wheel == 0) return;
         float x = Mouse.getEventX() * width / (float) mc.displayWidth;
-        if ((x - originX()) / scale() > 675) itemScroll += wheel > 0 ? -1 : 1;
+        if (showPreview() && (x - originX()) / scale() > 675) itemScroll += wheel > 0 ? -1 : 1;
         else scroll += wheel > 0 ? -30 : 30;
     }
 

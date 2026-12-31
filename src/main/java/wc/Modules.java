@@ -70,7 +70,7 @@ public class Modules {
     public void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END || mc.thePlayer == null || mc.theWorld == null) return;
         while (Client.MENU.isPressed()) {
-            if (mc.currentScreen == null) mc.displayGuiScreen(Client.choice(6) == 0 ? new WaterGui() : new Menu());
+            if (mc.currentScreen == null) mc.displayGuiScreen(Client.water() ? new WaterGui() : new Menu());
         }
         GameSettings g = mc.gameSettings;
         if (mc.currentScreen == null) {

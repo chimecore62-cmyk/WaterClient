@@ -45,11 +45,12 @@ public class Client {
             {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"},
             {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"},
             {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
-            {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно"},
+            {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно", "GUI: Water широкий", "GUI: Water крупный", "GUI: Water стекло"},
             {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light",
                     "Тема: TG Night", "Тема: TG Day", "Тема: TG Tinted", "Тема: Neon", "Тема: Rose", "Тема: Mint", "Тема: Blood"},
-            {"Марка: стекло", "Марка: обводка", "Марка: градиент", "Марка: минимал", "Марка: капсулы", "Марка: неон", "Марка: telegram", "Марка: карточка"}};
-    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme", "mark"};
+            {"Марка: стекло", "Марка: обводка", "Марка: градиент", "Марка: минимал", "Марка: капсулы", "Марка: неон", "Марка: telegram", "Марка: карточка"},
+            {"Стекло: капля", "Стекло: матовое", "Стекло: аква", "Стекло: полночь", "Стекло: закат", "Стекло: мята", "Стекло: роза", "Стекло: призма", "Стекло: неон", "Стекло: обсидиан"}};
+    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme", "mark", "glass"};
 
     private static Configuration config;
 
@@ -134,6 +135,10 @@ public class Client {
         config.get("modules", name, DEFAULT_ON.contains(name)).set(!on(name));
         config.save();
         Extra.note(name, on(name));
+    }
+
+    public static boolean water() {
+        return choice(6) == 0 || choice(6) >= 4;
     }
 
     public static int choice(int i) {

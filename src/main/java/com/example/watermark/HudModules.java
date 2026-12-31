@@ -87,20 +87,6 @@ public class HudModules {
         if (on("LowHealth") && mc.player.getHealth() <= 6) warn = "Мало здоровья!";
         if (warn != null) mc.font.drawShadow(ms, warn, (width - mc.font.width(warn)) / 2f, height / 2f - 30, 0xFF4040);
 
-        if (on("ModList")) {
-            List<String> active = new ArrayList<>();
-            for (java.util.Map.Entry<String, net.minecraftforge.common.ForgeConfigSpec.BooleanValue> e
-                    : WatermarkConfig.EXTRA.entrySet()) {
-                if (e.getValue().get()) active.add(e.getKey());
-            }
-            active.sort((a, b) -> mc.font.width(b) - mc.font.width(a));
-            int ly = height - 12;
-            for (String name : active) {
-                if (ly < height / 2 + 45) break;
-                mc.font.drawShadow(ms, name, width - mc.font.width(name) - 5, ly, 0x7CFFDA);
-                ly -= 10;
-            }
-        }
     }
 
     private static boolean on(String name) {

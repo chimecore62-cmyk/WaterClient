@@ -68,6 +68,7 @@ public class MenuScreen extends Screen {
             add(l, "Potions", WatermarkConfig.POTIONS);
             add(l, "TargetHUD", WatermarkConfig.TARGET);
             extras(l, WatermarkConfig.HUD2);
+            add(l, "MainMenu", WatermarkConfig.MAINMENU);
         } else if (t == 1) {
             add(l, "Rainbow", WatermarkConfig.RAINBOW);
             add(l, "FullBright", WatermarkConfig.FULLBRIGHT);

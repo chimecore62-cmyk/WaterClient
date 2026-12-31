@@ -8,7 +8,7 @@ public class WatermarkConfig {
     public static final ForgeConfigSpec.IntValue X;
     public static final ForgeConfigSpec.IntValue Y;
     public static final ForgeConfigSpec.BooleanValue RAINBOW;
-    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
+    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, MAINMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
     public static final ForgeConfigSpec.BooleanValue SPRINT, PING, CLOCK, SPEED, POTIONS, TARGET, CROSSHAIR, NORAIN;
 
     public static final ForgeConfigSpec.BooleanValue TRAIL, JUMPCIRCLE, NIGHT, NOFOG, LOWFIRE;
@@ -24,7 +24,7 @@ public class WatermarkConfig {
 
     public static final java.util.Map<String, ForgeConfigSpec.BooleanValue> EXTRA = new java.util.HashMap<>();
     public static final String[] HUD2 = {"Biome", "Day", "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Totems", "Saturation", "Session",
-            "ModList", "GameTime", "Facing", "NetherCoords", "Entities", "LowHealth", "ToolWarn", "HitEffect"};
+            "ModList", "Nametags", "GameTime", "Facing", "NetherCoords", "Entities", "LowHealth", "ToolWarn", "HitEffect"};
     public static final String[] FPS = {"FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "NoBiomeBlend", "NearEntities", "Distance6", "NoVsync", "CullMobs", "NoNameTags"};
     public static final String[] COSMETIC = {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow", "TargetEffect", "DeathEffect"};
 
@@ -43,6 +43,7 @@ public class WatermarkConfig {
         b.push("modules");
         MAXFPS = b.define("maxFps", true);
         LITEMENU = b.define("liteMenu", true);
+        MAINMENU = b.define("customMainMenu", true);
         INFO = b.define("fpsAndCoords", true);
         KEYSTROKES = b.define("keystrokesAndCps", true);
         ARMOR = b.define("armorHud", true);

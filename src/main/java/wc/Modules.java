@@ -22,7 +22,7 @@ public class Modules {
     private final Minecraft mc = Minecraft.getMinecraft();
     private final Set<KeyBinding> held = new HashSet<KeyBinding>();
     private final Map<String, Object> old = new HashMap<String, Object>();
-    private boolean bright, onGround;
+    private boolean bright;
     private float gamma = 1;
 
     // клавишу отпускаем только если зажимали её сами
@@ -70,7 +70,7 @@ public class Modules {
     public void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END || mc.thePlayer == null || mc.theWorld == null) return;
         while (Client.MENU.isPressed()) {
-            if (mc.currentScreen == null) mc.displayGuiScreen(new Menu());
+            if (mc.currentScreen == null) mc.displayGuiScreen(Client.choice(6) == 0 ? new WaterGui() : new Menu());
         }
         GameSettings g = mc.gameSettings;
         if (mc.currentScreen == null) {
@@ -96,14 +96,6 @@ public class Modules {
         boolean moving = mc.thePlayer.posX != mc.thePlayer.prevPosX || mc.thePlayer.posZ != mc.thePlayer.prevPosZ;
         if (moving && Client.on("Trail") && Math.random() < Client.pct("Trail", "count")) particle(EnumParticleTypes.FIREWORKS_SPARK, 0, 0.1, 0);
         if (moving && Client.on("SnowTrail") && Math.random() < Client.pct("SnowTrail", "count")) particle(EnumParticleTypes.SNOWBALL, 0, 0.1, 0);
-        if (Client.on("JumpCircle") && onGround && !mc.thePlayer.onGround && mc.thePlayer.motionY > 0) {
-            int dots = Math.max(4, (int) (24 * Client.pct("JumpCircle", "count")));
-            for (int i = 0; i < dots; i++) {
-                double a = i * Math.PI * 2 / dots;
-                particle(EnumParticleTypes.FIREWORKS_SPARK, Math.cos(a), 0.05, Math.sin(a));
-            }
-        }
-        onGround = mc.thePlayer.onGround;
 
         if (mc.thePlayer.ticksExisted > 0) {
             String[] names = {"Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"};

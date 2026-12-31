@@ -22,7 +22,7 @@ public class Client {
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
                     "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
                     "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
-            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob",
+            {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
                     "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
@@ -45,8 +45,9 @@ public class Client {
             {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"},
             {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"},
             {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
-            {"GUI: окно", "GUI: боковая", "GUI: колонки"}};
-    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout"};
+            {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно"},
+            {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light"}};
+    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme"};
 
     private static Configuration config;
 
@@ -59,9 +60,9 @@ public class Client {
     private static final List<String> COLORED = Arrays.asList("Watermark", "Info", "Compass", "FpsGraph", "HeldItem", "BlockCounter", "Combo",
             "HitDistance", "Stopwatch", "DeathCoords", "Circle", "PulseRings", "Breadcrumbs", "Ghosts", "TargetEffect", "HitWave", "KillWave",
             "KillBeam", "KillLightning", "BlockOverlay", "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "AccentGlow",
-            "Helix", "Hitmarker", "ScreenSnow");
+            "Helix", "Hitmarker", "ScreenSnow", "JumpCircle", "Nametags");
     private static final List<String> SIZED = Arrays.asList("Circle", "PulseRings", "Ghosts", "HitWave", "KillWave", "KillBeam",
-            "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "Helix", "Hitmarker", "Cinematic");
+            "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "Helix", "Hitmarker", "Cinematic", "JumpCircle", "Nametags");
 
     private static boolean cosmetic(String m) {
         if (VANILLA.contains(m) || m.equals("Snowfall") || m.equals("FrostScreen")) return false;
@@ -80,9 +81,9 @@ public class Client {
         boolean c = cosmetic(m), a = AMBIENT.contains(m);
         if (c || a || COLORED.contains(m)) l.add("color");
         if (c || a || SIZED.contains(m)) l.add("size");
-        if (a || m.endsWith("Wings") || Arrays.asList("PulseRings", "Ghosts", "TargetEffect", "Helix").contains(m)) l.add("speed");
-        if (a || m.equals("Breadcrumbs") || m.equals("JumpCircle") || VANILLA.contains(m)) l.add("count");
-        if (m.equals("BlockOverlay") || m.equals("AccentGlow")) l.add("alpha");
+        if (a || m.endsWith("Wings") || Arrays.asList("PulseRings", "Ghosts", "TargetEffect", "Helix", "JumpCircle").contains(m)) l.add("speed");
+        if (a || m.equals("Breadcrumbs") || VANILLA.contains(m)) l.add("count");
+        if (m.equals("BlockOverlay") || m.equals("AccentGlow") || m.equals("MotionBlur")) l.add("alpha");
         if (m.equals("CullMobs")) l.add("distance");
         if (MOVABLE.contains(m)) {
             l.add("x");
@@ -160,5 +161,6 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Extra());
         MinecraftForge.EVENT_BUS.register(new Sky());
         MinecraftForge.EVENT_BUS.register(new More());
+        MinecraftForge.EVENT_BUS.register(new Effects());
     }
 }

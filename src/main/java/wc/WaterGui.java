@@ -180,7 +180,7 @@ public class WaterGui extends GuiScreen {
     private static String settingName(String s) {
         return s.equals("bind") ? "Keybind" : s.equals("color") ? "Color" : s.equals("size") ? "Scale" : s.equals("speed") ? "Speed"
                 : s.equals("count") ? "Particle density" : s.equals("alpha") ? "Strength" : s.equals("distance") ? "Distance"
-                : s.equals("x") ? "Position X" : "Position Y";
+                : s.equals("zoom") ? "HUD scale" : s.equals("x") ? "Position X" : "Position Y";
     }
 
     @Override
@@ -286,8 +286,8 @@ public class WaterGui extends GuiScreen {
         String themeName = Client.CHOICES[7][Client.choice(7)].replace("Тема: ", "");
         Gfx.text("Themes: " + themeName, 757, 123, 8.2f, text, false);
         for (float x : new float[]{738, 851}) Gfx.lines(dim, line, x - 4, 127, x - 1, 130, x + 2, 127);
-        Gfx.lines(dim, line, 811, 92, 819, 92);
-        Gfx.outline(830, 87, 8, 8, 1, dim, dim, 1, line);
+        Gfx.gradient(752, 84, 72, 17, 5, t[0], t[1]);
+        Gfx.text("Edit HUD", 788 - Gfx.width("Edit HUD", 9, true) / 2, 87, 9, 0xFFFFFFFF, true);
         Gfx.lines(dim, line, 850, 87, 858, 95);
         Gfx.lines(dim, line, 858, 87, 850, 95);
 
@@ -502,6 +502,10 @@ public class WaterGui extends GuiScreen {
                 }
             }
             list = -1;
+            return;
+        }
+        if (in(mx, my, 752, 84, 72, 17)) {
+            mc.displayGuiScreen(new HudEditor());
             return;
         }
         if (in(mx, my, 752, 120, 106, 17)) {

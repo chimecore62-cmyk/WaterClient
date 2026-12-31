@@ -100,11 +100,14 @@ public class Hud {
                 top.add(String.format("%s %d  %d:%02d", I18n.format(p.getEffectName()), p.getAmplifier() + 1, s / 60, s % 60));
             }
         }
+        Client.push("RightList");
         int y = 5;
         for (String s : top) {
             text(s, width - mc.fontRendererObj.getStringWidth(s) - 5, y, 0xFFFFFF);
             y += 10;
         }
+
+        GlStateManager.popMatrix();
 
         List<String> lines = new ArrayList<String>();
         if (Client.on("Biome")) lines.add("Biome: " + mc.theWorld.getBiomeGenForCoords(pos).biomeName);
@@ -129,15 +132,18 @@ public class Hud {
             long s = (System.currentTimeMillis() - start) / 1000;
             lines.add(String.format("Session: %d:%02d:%02d", s / 3600, s / 60 % 60, s % 60));
         }
+        Client.push("LeftList");
         y = 118;
         for (String s : lines) {
             text(s, 5, y, 0xC9A8FF);
             y += 10;
         }
+        GlStateManager.popMatrix();
 
         if (Client.on("LowHealth") && mc.thePlayer.getHealth() <= 6) text("Мало здоровья!", width / 2 - 40, height / 2 - 30, 0xFF4040);
 
         if (Client.on("ModList")) {
+            Client.push("ModList");
             int ly = height - 12;
             for (String[] group : Client.MODULES) {
                 for (String n : group) {
@@ -147,6 +153,7 @@ public class Hud {
                     }
                 }
             }
+            GlStateManager.popMatrix();
         }
 
         if (Client.on("FrostScreen")) {

@@ -20,7 +20,7 @@ public class Client {
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
-                    "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
+                    "CustomMenu", "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
                     "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
@@ -35,7 +35,7 @@ public class Client {
             {"TopHat", "WizardHat", "CowboyHat", "MushroomHat", "Headphones", "Glasses", "Antennae", "Unicorn", "ClownNose"},
             {"Jetpack", "Shield", "Swords", "Quiver", "Saturn", "Balloon", "PetCube", "PetGhost", "OrbitSwords"}};
     private static final List<String> DEFAULT_ON = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping",
-            "TargetHUD", "Notifications", "HudBlur", "FullBright", "ToggleSprint", "MaxFPS");
+            "TargetHUD", "Notifications", "HudBlur", "CustomMenu", "FullBright", "ToggleSprint", "MaxFPS");
 
     // переключатели с несколькими вариантами
     public static final String[][] CHOICES = {
@@ -56,8 +56,8 @@ public class Client {
 
     public static final String[] COLOR_NAMES = {"стандарт", "аква", "роза", "фиолет", "огонь", "изумруд", "белый", "жёлтый", "красный", "радуга"};
     private static final int[] PALETTE = {0, 0x40E0FF, 0xFF70B0, 0xA070FF, 0xFF8030, 0x30E090, 0xFFFFFF, 0xFFE040, 0xFF3040};
-    private static final List<String> MOVABLE = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Compass", "FpsGraph",
-            "InventoryHUD", "Notifications", "TargetHUD", "HeldItem", "BlockCounter", "HudGirl", "Combo", "HitDistance", "Stopwatch", "DeathCoords");
+    static final List<String> MOVABLE = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Compass", "FpsGraph",
+            "InventoryHUD", "Notifications", "TargetHUD", "HeldItem", "BlockCounter", "HudGirl", "Combo", "HitDistance", "Stopwatch", "DeathCoords", "ModList", "RightList", "LeftList");
     private static final List<String> AMBIENT = Arrays.asList("Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall");
     private static final List<String> VANILLA = Arrays.asList("Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow", "SnowTrail", "Trail");
     private static final List<String> COLORED = Arrays.asList("Watermark", "Info", "Compass", "FpsGraph", "HeldItem", "BlockCounter", "Combo",
@@ -91,12 +91,13 @@ public class Client {
         if (MOVABLE.contains(m)) {
             l.add("x");
             l.add("y");
+            l.add("zoom");
         }
         return l;
     }
 
     public static int def(String s) {
-        return s.equals("size") || s.equals("speed") || s.equals("count") || s.equals("alpha") ? 100 : s.equals("distance") ? 32 : 0;
+        return s.equals("size") || s.equals("speed") || s.equals("count") || s.equals("alpha") || s.equals("zoom") ? 100 : s.equals("distance") ? 32 : 0;
     }
 
     public static int get(String m, String s) {
@@ -122,9 +123,38 @@ public class Client {
         return PALETTE[n];
     }
 
+    /** Обычное место элемента: x, y, ширина, высота. */
+    public static float[] box(String m, int w, int h) {
+        if (m.equals("Watermark")) return new float[]{w / 2 - 80, 5, 160, 22};
+        if (m.equals("Info")) return new float[]{5, h - 12, 190, 10};
+        if (m.equals("Keystrokes")) return new float[]{5, 25, 64, 86};
+        if (m.equals("ArmorHUD")) return new float[]{w - 22, h / 2 - 36, 18, 72};
+        if (m.equals("Compass")) return new float[]{w / 2 - 91, 33, 182, 15};
+        if (m.equals("FpsGraph")) return new float[]{w - 126, h - 72, 122, 42};
+        if (m.equals("InventoryHUD")) return new float[]{w - 170, h - 132, 166, 56};
+        if (m.equals("Notifications")) return new float[]{w - 130, h - 40, 126, 18};
+        if (m.equals("TargetHUD")) return new float[]{w / 2 + 14, h / 2 + 12, 140, 44};
+        if (m.equals("HeldItem")) return new float[]{w / 2 - 60, h - 68, 120, 10};
+        if (m.equals("BlockCounter")) return new float[]{w / 2 + 12, h / 2 - 4, 70, 10};
+        if (m.equals("HudGirl")) return new float[]{w - 52, h - 76, 48, 72};
+        if (m.equals("Combo")) return new float[]{w / 2 + 12, h / 2 - 16, 60, 10};
+        if (m.equals("HitDistance")) return new float[]{w / 2 - 50, h / 2 - 16, 40, 10};
+        if (m.equals("Stopwatch")) return new float[]{w / 2 - 20, h - 80, 45, 10};
+        if (m.equals("DeathCoords")) return new float[]{5, h - 24, 120, 10};
+        if (m.equals("ModList")) return new float[]{w - 85, h / 2 + 46, 80, h / 2 - 50};
+        if (m.equals("RightList")) return new float[]{w - 85, 5, 80, 40};
+        return new float[]{5, 118, 100, 50};
+    }
+
     public static void push(String m) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+        net.minecraft.client.gui.ScaledResolution sr = new net.minecraft.client.gui.ScaledResolution(mc);
+        float[] b = box(m, sr.getScaledWidth(), sr.getScaledHeight());
+        float z = pct(m, "zoom");
         net.minecraft.client.renderer.GlStateManager.pushMatrix();
-        net.minecraft.client.renderer.GlStateManager.translate(get(m, "x"), get(m, "y"), 0);
+        net.minecraft.client.renderer.GlStateManager.translate(get(m, "x") + b[0], get(m, "y") + b[1], 0);
+        net.minecraft.client.renderer.GlStateManager.scale(z, z, 1);
+        net.minecraft.client.renderer.GlStateManager.translate(-b[0], -b[1], 0);
     }
 
     public static boolean on(String name) {
@@ -171,5 +201,6 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Effects());
         MinecraftForge.EVENT_BUS.register(new Blur());
         MinecraftForge.EVENT_BUS.register(new Phone());
+        MinecraftForge.EVENT_BUS.register(new MainMenu.Opener());
     }
 }

@@ -185,7 +185,7 @@ public class Menu extends GuiScreen {
     private static String label(String s) {
         return s.equals("bind") ? "Клавиша" : s.equals("color") ? "Цвет" : s.equals("size") ? "Размер" : s.equals("speed") ? "Скорость"
                 : s.equals("count") ? "Количество" : s.equals("alpha") ? "Яркость" : s.equals("distance") ? "Дальность"
-                : s.equals("x") ? "Сдвиг X" : "Сдвиг Y";
+                : s.equals("zoom") ? "Масштаб" : s.equals("x") ? "Сдвиг X" : "Сдвиг Y";
     }
 
     private int[] panel() {

@@ -28,7 +28,7 @@ public class Client {
                     "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP",
-                    "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"},
+                    "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive", "Buddy"},
             {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"},
             {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
             {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings", "RainbowCape", "FireCape", "GalaxyCape", "IceCape",
@@ -206,6 +206,11 @@ public class Client {
     public void preInit(FMLPreInitializationEvent event) {
         config = new Configuration(event.getSuggestedConfigurationFile());
         config.load();
+        if (!config.hasKey("gifts", "buddy")) {
+            config.get("modules", "Buddy", false).set(true);
+            setGift("buddy", 1);
+            config.save();
+        }
         if (!config.hasKey("gifts", "newyear2027")) {
             choose(7, 12);
             choose(8, 8);
@@ -232,6 +237,9 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Gifts());
         MinecraftForge.EVENT_BUS.register(new Festive());
         MinecraftForge.EVENT_BUS.register(new HitFx());
+        Buddy buddy = new Buddy();
+        MinecraftForge.EVENT_BUS.register(buddy);
+        net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(buddy);
         MinecraftForge.EVENT_BUS.register(new MainMenu.Opener());
     }
 }

@@ -356,7 +356,7 @@ public class Extra {
                     it.remove();
                     continue;
                 }
-                String s = n.text + (n.on ? " включён" : " выключен");
+                String s = n.text.endsWith("!") ? n.text : n.text + (n.on ? " включён" : " выключен");
                 int w = mc.fontRendererObj.getStringWidth(s) + 16;
                 int x = width - (int) (w * Math.min(1, Math.min(age / 200.0, (2000 - age) / 200.0))) - 4;
                 Blur.panel(x, y, w, 18, 6, 0xD0101018);

@@ -72,7 +72,7 @@ public class Gifts {
         if (ticks >= HOUR) {
             ticks = 0;
             Client.setGift("available", count() + PER_HOUR);
-            Extra.note("Подарки +" + PER_HOUR + ": открой в паузе. Бонус", true);
+            Extra.note("+" + PER_HOUR + " подарков! Открой в меню паузы!", true);
         }
         if (ticks % 1200 == 0) {
             Client.setGift("ticks", ticks);

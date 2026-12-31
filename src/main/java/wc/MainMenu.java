@@ -57,7 +57,12 @@ public class MainMenu extends GuiScreen {
         float a = Gfx.width("WATER ", 24, true), b = Gfx.width("CLIENT", 24, true);
         Gfx.text("WATER", cx - (a + b) / 2, logoY + 28, 24, t[0], true);
         Gfx.text("CLIENT", cx - (a + b) / 2 + a, logoY + 28, 24, t[1], true);
-        Gfx.text("1.8.9", cx - Gfx.width("1.8.9", 8, false) / 2, logoY + 57, 8, 0xA0FFFFFF, false);
+        Gfx.text("С Новым 2027 годом!", cx - Gfx.width("С Новым 2027 годом!", 9, true) / 2, logoY + 55, 9, 0xFFFFE080, true);
+        for (int i = 0; i < 90; i++) {
+            int sx = (int) ((i * 89 + Math.sin(time + i) * 9 + width) % width), sy = (int) ((i * 47 + time * (16 + i % 4 * 7)) % height);
+            drawRect(sx, sy, sx + 1 + i % 2, sy + 1 + i % 2, 0xB0FFFFFF);
+        }
+        Gifts.garland(width, 0);
 
         int step = step(), h = step - 5;
         for (int i = 0; i < BUTTONS.length; i++) {
@@ -100,7 +105,8 @@ public class MainMenu extends GuiScreen {
             else if (i == 1) mc.displayGuiScreen(new GuiMultiplayer(this));
             else if (i == 2) mc.displayGuiScreen(new Accounts(this));
             else if (i == 3) mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
-            else if (i == 4) mc.displayGuiScreen(new GuiModList(this));
+            else if (i == 4) mc.displayGuiScreen(new Gifts.Screen(this));
+            else if (i == 5) mc.displayGuiScreen(new GuiModList(this));
             else mc.shutdown();
         }
     }

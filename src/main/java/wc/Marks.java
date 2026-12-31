@@ -38,8 +38,8 @@ public class Marks {
             Gfx.outline(x, y, w, 22, 11, 0xFFFFD860, 0xFFFFD860, 1, 2);
             // снежная шапка и снежинки
             for (int i = 8; i < w - 10; i += 9) Gfx.rect(x + i, y - 2, 11, 4 + (i % 2) * 2, 2, 0xFFFFFFFF);
-            double t = System.currentTimeMillis() / 700.0;
-            for (int i = 0; i < 5; i++) Gfx.rect(x + (i * 37) % w, y + 4 + (t * 6 + i * 7) % 16, 2, 2, 1, 0x90FFFFFF);
+            double time = System.currentTimeMillis() / 700.0;
+            for (int i = 0; i < 5; i++) Gfx.rect(x + (i * 37) % w, y + 4 + (time * 6 + i * 7) % 16, 2, 2, 1, 0x90FFFFFF);
         }
 
         if (style == 3) {

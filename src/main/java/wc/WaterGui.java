@@ -36,19 +36,29 @@ public class WaterGui extends GuiScreen {
             {"PetCube", "PetGhost", "Balloon"}};
 
     // тема: акцент слева, акцент справа, фон окна, карточка, текст
-    private static final int[][] THEMES = {
+    static final int[][] THEMES = {
             {0xFF35D6F0, 0xFFA855F7, 0xEE141821, 0xEE1C212C, 0xFFFFFFFF},
             {0xFF22D3EE, 0xFF2563EB, 0xEE0C1A2A, 0xEE132438, 0xFFFFFFFF},
             {0xFFFFA14A, 0xFFF0478B, 0xEE211419, 0xEE2D1C22, 0xFFFFFFFF},
             {0xFF9CA3AF, 0xFF6B7280, 0xF0101012, 0xF01A1A1E, 0xFFFFFFFF},
-            {0xFF0EA5E9, 0xFF8B5CF6, 0xF0E9EDF5, 0xF0FFFFFF, 0xFF1A2030}};
+            {0xFF0EA5E9, 0xFF8B5CF6, 0xF0E9EDF5, 0xF0FFFFFF, 0xFF1A2030},
+            {0xFF2AABEE, 0xFF5EC1F5, 0xF017212B, 0xF0232E3C, 0xFFFFFFFF},
+            {0xFF3390EC, 0xFF3390EC, 0xF0F4F4F5, 0xF0FFFFFF, 0xFF111111},
+            {0xFF6AB2F2, 0xFF5288C1, 0xF01D2733, 0xF0242F3D, 0xFFFFFFFF},
+            {0xFF39FF14, 0xFF00E5FF, 0xF007090A, 0xF011161A, 0xFFFFFFFF},
+            {0xFFFF7AB8, 0xFFFF4D7D, 0xF024141C, 0xF0321C27, 0xFFFFFFFF},
+            {0xFF3EE6A8, 0xFF2BB3A3, 0xF00F1D1A, 0xF0172B27, 0xFFFFFFFF},
+            {0xFFFF3B4E, 0xFF9B1C2C, 0xF0150C0E, 0xF0221316, 0xFFFFFFFF}};
 
     private static int category = 3, group = 0;
     private static float scroll, itemScroll;
     private String search = "", binding, dragName, dragSetting;
     private boolean typing, blurred;
     private float dragX, dragW;
-    private long opened;
+    private long opened, pressed;
+    private int pressX, pressY, lastY, list = -1;
+    private boolean waiting, moved;
+    private float dragged;
 
     private static class Card {
         final String name;
@@ -59,7 +69,7 @@ public class WaterGui extends GuiScreen {
     }
 
     private float scale() {
-        return Math.min(width / 760f, height / 450f);
+        return Math.min(width / 725f, height / 428f);
     }
 
     private float originX() {
@@ -270,10 +280,10 @@ public class WaterGui extends GuiScreen {
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         scissor(266, 176, 405, 314);
         if (category == 7 && search.isEmpty()) {
-            for (int g = 0; g < 7; g++) {
+            for (int g = 0; g < 9; g++) {
                 float x = 270 + g % 3 * 133.5f, y = 177 + g / 3 * 56;
                 Gfx.rect(x, y, 127, 50, 6, t[3]);
-                Gfx.text(new String[]{"World Color", "Time", "Wallpaper", "HUD Girl", "Accent", "Sky Shader", "GUI Style"}[g], x + 8, y + 6, 10, text, true);
+                Gfx.text(new String[]{"World Color", "Time", "Wallpaper", "HUD Girl", "Accent", "Sky Shader", "GUI Style", "Theme", "Watermark"}[g], x + 8, y + 6, 10, text, true);
                 Gfx.rect(x + 8, y + 25, 111, 17, 4, 0x40808898);
                 Gfx.text(Client.CHOICES[g][Client.choice(g)], x + 13, y + 28, 8.5f, text, false);
             }
@@ -315,6 +325,17 @@ public class WaterGui extends GuiScreen {
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         preview(mx, my, t, line, text, dim);
+        if (list >= 0) {
+            Gfx.rect(155, 79, 715, 418, 12, 0xC0000000);
+            Gfx.text(list == 7 ? "Выбери тему" : "Выбери ватермарку", 340, 120, 16, 0xFFFFFFFF, true);
+            for (int i = 0; i < Client.CHOICES[list].length; i++) {
+                float[] b = option(i);
+                if (list == 7) Gfx.gradient(b[0], b[1], b[2], b[3], 7, THEMES[i][0], THEMES[i][1]);
+                else Gfx.rect(b[0], b[1], b[2], b[3], 7, 0xFF2A3040);
+                if (i == Client.choice(list)) Gfx.outline(b[0], b[1], b[2], b[3], 7, 0xFFFFFFFF, 0xFFFFFFFF, 2, line);
+                Gfx.text(Client.CHOICES[list][i].replaceAll(".*: ", ""), b[0] + 10, b[1] + 10, 11, 0xFFFFFFFF, true);
+            }
+        }
         GlStateManager.popMatrix();
     }
 
@@ -374,15 +395,82 @@ public class WaterGui extends GuiScreen {
         Client.set(dragName, dragSetting, v);
     }
 
+    private float[] option(int i) {
+        return new float[]{340 + i % 2 * 180, 145 + i / 2 * 34, 170, 30};
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+        pressX = mouseX;
+        pressY = lastY = mouseY;
+        pressed = System.currentTimeMillis();
+        moved = false;
+        dragged = 0;
+        float mx = (mouseX - originX()) / scale(), my = (mouseY - originY()) / scale();
+        // ползунок берём сразу, остальное нажимается при отпускании пальца
+        waiting = !(list < 0 && startSlider(mx, my));
+        if (!waiting) slide(mx);
+    }
+
+    private boolean startSlider(float mx, float my) {
+        if (!in(mx, my, 266, 176, 405, 314) || category == 7 && search.isEmpty()) return false;
+        for (Card c : cards()) {
+            float y = c.y + 24;
+            for (String s : Client.settings(c.name)) {
+                if (!s.equals("bind") && !s.equals("color") && in(mx, my, c.x, y + 9, 127, 15)) {
+                    dragName = c.name;
+                    dragSetting = s;
+                    dragX = c.x + 8;
+                    dragW = 111;
+                    return true;
+                }
+                y += rowHeight(s);
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
+        if (!waiting) return;
+        if (Math.abs(mouseY - pressY) > 6 || Math.abs(mouseX - pressX) > 6) moved = true;
+        if (!moved || list >= 0) return;
+        float dy = (mouseY - lastY) / scale();
+        lastY = mouseY;
+        if ((pressX - originX()) / scale() > 675) {
+            dragged += dy;
+            while (dragged > 27) {
+                itemScroll--;
+                dragged -= 27;
+            }
+            while (dragged < -27) {
+                itemScroll++;
+                dragged += 27;
+            }
+        } else {
+            scroll -= dy;
+        }
+    }
+
+    private void tap(int mouseX, int mouseY, int button) {
         float mx = (mouseX - originX()) / scale(), my = (mouseY - originY()) / scale();
         typing = in(mx, my, 265, 120, 157, 17);
-        if (in(mx, my, 845, 82, 20, 18)) {
+        if (in(mx, my, 836, 80, 32, 28)) {
             mc.displayGuiScreen(null);
             return;
         }
-        if (in(mx, my, 752, 120, 106, 17)) Client.choose(7, (Client.choice(7) + 1) % Client.CHOICES[7].length);
+        if (list >= 0) {
+            for (int i = 0; i < Client.CHOICES[list].length; i++) {
+                float[] b = option(i);
+                if (in(mx, my, b[0], b[1], b[2], b[3])) Client.choose(list, i);
+            }
+            list = -1;
+            return;
+        }
+        if (in(mx, my, 752, 120, 106, 17)) {
+            list = 7;
+            return;
+        }
         if (in(mx, my, 629, 120, 116, 17)) Client.save();
         for (int i = 0; i < CATEGORIES.length; i++) {
             if (in(mx, my, 163, 157 + i * 25.5f, 89, 22)) {
@@ -405,8 +493,12 @@ public class WaterGui extends GuiScreen {
         }
         if (!in(mx, my, 266, 176, 405, 314)) return;
         if (category == 7 && search.isEmpty()) {
-            for (int g = 0; g < 7; g++) {
+            for (int g = 0; g < 9; g++) {
                 if (!in(mx, my, 270 + g % 3 * 133.5f, 177 + g / 3 * 56, 127, 50)) continue;
+                if (g >= 7) {
+                    list = g;
+                    return;
+                }
                 int n = Client.CHOICES[g].length;
                 Client.choose(g, (Client.choice(g) + (button == 1 ? n - 1 : 1)) % n);
             }
@@ -426,12 +518,6 @@ public class WaterGui extends GuiScreen {
                     } else if (s.equals("color")) {
                         Client.set(c.name, s, (Client.get(c.name, s) + (button == 1 ? 9 : 1)) % 10);
                         Client.save();
-                    } else {
-                        dragName = c.name;
-                        dragSetting = s;
-                        dragX = c.x + 8;
-                        dragW = 111;
-                        slide(mx);
                     }
                     return;
                 }
@@ -443,7 +529,9 @@ public class WaterGui extends GuiScreen {
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int state) {
         if (dragSetting != null) Client.save();
+        else if (waiting && !moved) tap(mouseX, mouseY, System.currentTimeMillis() - pressed > 450 ? 1 : state);
         dragSetting = null;
+        waiting = false;
     }
 
     @Override

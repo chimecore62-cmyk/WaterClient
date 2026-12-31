@@ -20,7 +20,7 @@ public class Client {
     public static final String[][] MODULES = {
             {"Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping", "Clock", "Speed", "Potions", "TargetHUD", "Biome", "Day",
                     "Memory", "Server", "Durability", "LookingAt", "Light", "Arrows", "Saturation", "Session", "LowHealth", "ModList", "HudGirl",
-                    "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
+                    "HudBlur", "Compass", "Notifications", "FpsGraph", "HeldItem", "BlockCounter", "InventoryHUD",
                     "Combo", "HitDistance", "Stopwatch", "DeathCoords", "RainbowBar"},
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
@@ -35,7 +35,7 @@ public class Client {
             {"TopHat", "WizardHat", "CowboyHat", "MushroomHat", "Headphones", "Glasses", "Antennae", "Unicorn", "ClownNose"},
             {"Jetpack", "Shield", "Swords", "Quiver", "Saturn", "Balloon", "PetCube", "PetGhost", "OrbitSwords"}};
     private static final List<String> DEFAULT_ON = Arrays.asList("Watermark", "Info", "Keystrokes", "ArmorHUD", "Ping",
-            "TargetHUD", "Notifications", "FullBright", "ToggleSprint", "MaxFPS");
+            "TargetHUD", "Notifications", "HudBlur", "FullBright", "ToggleSprint", "MaxFPS");
 
     // переключатели с несколькими вариантами
     public static final String[][] CHOICES = {
@@ -46,8 +46,10 @@ public class Client {
             {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"},
             {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
             {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно"},
-            {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light"}};
-    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme"};
+            {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light",
+                    "Тема: TG Night", "Тема: TG Day", "Тема: TG Tinted", "Тема: Neon", "Тема: Rose", "Тема: Mint", "Тема: Blood"},
+            {"Марка: стекло", "Марка: обводка", "Марка: градиент", "Марка: минимал", "Марка: капсулы", "Марка: неон", "Марка: telegram", "Марка: карточка"}};
+    public static final String[] CHOICE_KEYS = {"tint", "time", "wallpaper", "girl", "accent", "sky", "layout", "theme", "mark"};
 
     private static Configuration config;
 
@@ -162,5 +164,7 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Sky());
         MinecraftForge.EVENT_BUS.register(new More());
         MinecraftForge.EVENT_BUS.register(new Effects());
+        MinecraftForge.EVENT_BUS.register(new Blur());
+        MinecraftForge.EVENT_BUS.register(new Phone());
     }
 }

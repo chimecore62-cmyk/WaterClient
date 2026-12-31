@@ -342,9 +342,51 @@ public class Menu extends GuiScreen {
         GlStateManager.popMatrix();
     }
 
+    private int pressX, pressY, lastY;
+    private long pressed;
+    private boolean waiting, moved;
+
+    private boolean onHeader(int mouseX, int mouseY) {
+        float k = scale();
+        int mx = (int) (mouseX / k), my = (int) (mouseY / k);
+        for (int c = 0; c < COUNT; c++) if (mx >= X[c] && mx < X[c] + W && my >= Y[c] && my < Y[c] + 17) return true;
+        return false;
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
-        super.mouseClicked(mouseX, mouseY, button);
+        pressX = mouseX;
+        pressY = lastY = mouseY;
+        pressed = System.currentTimeMillis();
+        moved = false;
+        waiting = !(editing != null || columns() && onHeader(mouseX, mouseY));
+        if (!waiting) tap(mouseX, mouseY, button);
+    }
+
+    // свайп пальцем листает
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
+        if (!waiting) return;
+        if (Math.abs(mouseY - pressY) > 6 || Math.abs(mouseX - pressX) > 6) moved = true;
+        if (!moved) return;
+        float k = columns() ? scale() : winScale();
+        int step = (int) ((lastY - mouseY) / (ROW * k));
+        if (step == 0) return;
+        lastY = mouseY;
+        if (!columns()) {
+            page += step;
+            return;
+        }
+        int mx = (int) (pressX / k), my = (int) (pressY / k);
+        for (int c = 0; c < COUNT; c++) {
+            if (mx >= X[c] && mx < X[c] + W && my >= Y[c] && my < Y[c] + 18 + visible(c) * ROW) {
+                SCROLL[c] += step;
+                return;
+            }
+        }
+    }
+
+    private void tap(int mouseX, int mouseY, int button) {
         if (editing != null) {
             clickSettings(mouseX, mouseY, button);
             return;
@@ -381,6 +423,9 @@ public class Menu extends GuiScreen {
 
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int state) {
+        // долгое нажатие открывает настройки, как правая кнопка
+        if (waiting && !moved) tap(mouseX, mouseY, System.currentTimeMillis() - pressed > 450 ? 1 : state);
+        waiting = false;
         drag = -1;
         slider = null;
     }

@@ -1,0 +1,22 @@
+package wc;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiIngameMenu;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+/** Кнопка клиента в меню паузы: на телефоне нет правого Shift. */
+public class Phone {
+    @SubscribeEvent
+    public void onInit(GuiScreenEvent.InitGuiEvent.Post e) {
+        if (e.gui instanceof GuiIngameMenu) e.buttonList.add(new GuiButton(77001, 4, 4, 110, 20, "WaterClient"));
+    }
+
+    @SubscribeEvent
+    public void onClick(GuiScreenEvent.ActionPerformedEvent.Post e) {
+        if (e.gui instanceof GuiIngameMenu && e.button.id == 77001) {
+            Minecraft.getMinecraft().displayGuiScreen(Client.choice(6) == 0 ? new WaterGui() : new Menu());
+        }
+    }
+}

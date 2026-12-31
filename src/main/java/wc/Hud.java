@@ -48,7 +48,7 @@ public class Hud {
 
     private void key(String label, int x, int y, int w, KeyBinding k) {
         boolean down = k.isKeyDown();
-        Gui.drawRect(x, y, x + w, y + 20, down ? 0xAAFFFFFF : 0x66000000);
+        Blur.panel(x, y, w, 20, 4, down ? 0xC0FFFFFF : 0x66000000);
         mc.fontRendererObj.drawString(label, x + (w - mc.fontRendererObj.getStringWidth(label)) / 2, y + 6, down ? 0 : 0xFFFFFF);
     }
 
@@ -189,7 +189,7 @@ public class Hud {
     }
 
     private void target(int x, int y, EntityLivingBase t) {
-        Gui.drawRect(x, y, x + 140, y + 44, 0x99000000);
+        Blur.panel(x, y, 140, 44, 7, 0x99000000);
         GlStateManager.color(1, 1, 1, 1);
         if (t instanceof AbstractClientPlayer) {
             mc.getTextureManager().bindTexture(((AbstractClientPlayer) t).getLocationSkin());

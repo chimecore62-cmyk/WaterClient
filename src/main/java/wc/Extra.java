@@ -326,25 +326,15 @@ public class Extra {
 
         if (Client.on("Watermark")) {
             Client.push("Watermark");
-            String s = mc.thePlayer.getName() + "  \u00b7  " + Minecraft.getDebugFPS() + " fps";
             NetworkPlayerInfo info = mc.getNetHandler() == null ? null : mc.getNetHandler().getPlayerInfo(mc.thePlayer.getUniqueID());
-            if (info != null) s += "  \u00b7  " + info.getResponseTime() + " ms";
-            s += "  \u00b7  " + new SimpleDateFormat("HH:mm").format(new Date());
-            String name = "WaterClient";
-            int nw = mc.fontRendererObj.getStringWidth(name), w = nw + mc.fontRendererObj.getStringWidth(s) + 34;
-            int x = (width - w) / 2;
-            round(x - 1, top - 1, w + 2, 20, 10, accent() & 0x80FFFFFF);
-            round(x, top, w, 18, 9, 0xE0101018);
-            text(name, x + 10, top + 5, 0xFF000000 | Client.color("Watermark", accent()));
-            Gui.drawRect(x + nw + 16, top + 4, x + nw + 17, top + 14, 0x60FFFFFF);
-            text(s, x + nw + 23, top + 5, 0xFFFFFF);
-            top += 24;
+            Marks.draw(width, top, (info == null ? 0 : info.getResponseTime()) + " ms");
+            top += 28;
             GlStateManager.popMatrix();
         }
         if (Client.on("Compass")) {
             Client.push("Compass");
             float yaw = ((mc.thePlayer.rotationYaw % 360) + 360) % 360;
-            round(width / 2 - 91, top, 182, 14, 7, 0x90000000);
+            Blur.panel(width / 2 - 91, top, 182, 14, 7, 0x90000000);
             String[] dirs = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
             for (int i = 0; i < 8; i++) {
                 float diff = ((i * 45 - yaw + 540) % 360) - 180;
@@ -369,7 +359,7 @@ public class Extra {
                 String s = n.text + (n.on ? " включён" : " выключен");
                 int w = mc.fontRendererObj.getStringWidth(s) + 16;
                 int x = width - (int) (w * Math.min(1, Math.min(age / 200.0, (2000 - age) / 200.0))) - 4;
-                round(x, y, w, 18, 6, 0xE0101018);
+                Blur.panel(x, y, w, 18, 6, 0xD0101018);
                 Gui.drawRect(x + 4, y + 15, x + 4 + (int) ((w - 8) * (1 - age / 2000.0)), y + 16, n.on ? 0xFF30E090 : 0xFFFF5060);
                 text(s, x + 8, y + 5, 0xFFFFFF);
                 y -= 21;
@@ -382,7 +372,7 @@ public class Extra {
             int max = 1;
             for (int v : fpsGraph) max = Math.max(max, v);
             int x = width - 126, y = height - 72;
-            round(x, y, 122, 42, 5, 0x90000000);
+            Blur.panel(x, y, 122, 42, 5, 0x90000000);
             for (int i = 0; i < fpsGraph.length; i++) {
                 Gui.drawRect(x + 1 + i * 2, y + 40 - 28 * fpsGraph[i] / max, x + 3 + i * 2, y + 40, 0xC0000000 | Client.color("FpsGraph", accent()));
             }
@@ -407,7 +397,7 @@ public class Extra {
         if (Client.on("InventoryHUD")) {
             Client.push("InventoryHUD");
             int x = width - 170, y = height - 132;
-            round(x, y, 166, 56, 5, 0x90000000);
+            Blur.panel(x, y, 166, 56, 5, 0x90000000);
             GlStateManager.color(1, 1, 1, 1);
             RenderHelper.enableGUIStandardItemLighting();
             for (int i = 9; i < 36; i++) {

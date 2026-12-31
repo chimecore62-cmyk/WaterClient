@@ -25,7 +25,7 @@ public class Client {
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "NoHurtCam", "SmoothZoom", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
                     "TargetArrow", "Comet", "HotbarGlow", "DayCycle", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
-                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders"},
+                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP",
                     "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"},
@@ -179,6 +179,11 @@ public class Client {
             return;
         }
         config.get("modules", name, DEFAULT_ON.contains(name)).set(!on(name));
+        // звук удара всегда один
+        if (HitFx.SOUNDS.contains(name) && on(name)) {
+            for (String other : HitFx.SOUNDS) if (!other.equals(name)) config.get("modules", other, false).set(false);
+            HitFx.preview(name);
+        }
         config.save();
         Extra.note(name, on(name));
     }
@@ -226,6 +231,7 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Utility());
         MinecraftForge.EVENT_BUS.register(new Gifts());
         MinecraftForge.EVENT_BUS.register(new Festive());
+        MinecraftForge.EVENT_BUS.register(new HitFx());
         MinecraftForge.EVENT_BUS.register(new MainMenu.Opener());
     }
 }

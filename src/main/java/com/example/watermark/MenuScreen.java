@@ -87,6 +87,7 @@ public class MenuScreen extends Screen {
             add(l, "AutoJump", WatermarkConfig.AUTOJUMP);
             add(l, "AutoSwim", WatermarkConfig.AUTOSWIM);
         } else if (t == 3) {
+            add(l, "UltraFPS", WatermarkConfig.ULTRA);
             add(l, "MaxFPS", WatermarkConfig.MAXFPS);
             add(l, "LiteMenu", WatermarkConfig.LITEMENU);
             extras(l, WatermarkConfig.FPS);

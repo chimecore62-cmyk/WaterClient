@@ -8,7 +8,7 @@ public class WatermarkConfig {
     public static final ForgeConfigSpec.IntValue X;
     public static final ForgeConfigSpec.IntValue Y;
     public static final ForgeConfigSpec.BooleanValue RAINBOW;
-    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, MAINMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
+    public static final ForgeConfigSpec.BooleanValue MAXFPS, LITEMENU, ULTRA, MAINMENU, INFO, KEYSTROKES, ARMOR, FULLBRIGHT;
     public static final ForgeConfigSpec.BooleanValue SPRINT, PING, CLOCK, SPEED, POTIONS, TARGET, CROSSHAIR, NORAIN;
 
     public static final ForgeConfigSpec.BooleanValue TRAIL, JUMPCIRCLE, NIGHT, NOFOG, LOWFIRE;
@@ -28,7 +28,12 @@ public class WatermarkConfig {
     public static final String[] FPS = {"FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "NoBiomeBlend", "NearEntities", "Distance6", "NoVsync", "CullMobs", "NoNameTags"};
     public static final String[] COSMETIC = {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow", "TargetEffect", "DeathEffect"};
 
+    // тяжёлые эффекты, которые UltraFPS временно выключает
+    private static final java.util.List<String> HEAVY = java.util.Arrays.asList("Snowfall", "SnowTrail", "FrostScreen", "WetWorld",
+            "MistFog", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow", "HudGirl");
+
     public static boolean on(String name) {
+        if (ULTRA.get() && HEAVY.contains(name)) return false;
         return EXTRA.get(name).get();
     }
 
@@ -43,6 +48,7 @@ public class WatermarkConfig {
         b.push("modules");
         MAXFPS = b.define("maxFps", true);
         LITEMENU = b.define("liteMenu", true);
+        ULTRA = b.define("ultraFps", true);
         MAINMENU = b.define("customMainMenu", true);
         INFO = b.define("fpsAndCoords", true);
         KEYSTROKES = b.define("keystrokesAndCps", true);

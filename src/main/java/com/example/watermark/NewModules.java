@@ -38,11 +38,11 @@ public class NewModules {
         // Visual
         if (WatermarkConfig.NIGHT.get()) mc.level.setDayTime(18000L);
 
-        if (WatermarkConfig.TRAIL.get() && (p.getX() != p.xo || p.getZ() != p.zo)) {
+        if (WatermarkConfig.TRAIL.get() && !WatermarkConfig.ULTRA.get() && (p.getX() != p.xo || p.getZ() != p.zo)) {
             mc.level.addParticle(ParticleTypes.END_ROD, p.getX(), p.getY() + 0.1, p.getZ(), 0, 0, 0);
         }
 
-        if (WatermarkConfig.JUMPCIRCLE.get() && wasOnGround && !p.isOnGround() && p.getDeltaMovement().y > 0) {
+        if (WatermarkConfig.JUMPCIRCLE.get() && !WatermarkConfig.ULTRA.get() && wasOnGround && !p.isOnGround() && p.getDeltaMovement().y > 0) {
             for (int i = 0; i < 32; i++) {
                 double a = Math.PI * 2 * i / 32;
                 mc.level.addParticle(ParticleTypes.END_ROD, p.getX() + Math.cos(a), p.yo + 0.05,

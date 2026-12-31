@@ -87,7 +87,7 @@ public class AnimeSky {
             GL20.glLinkProgram(p);
             program = GL20.glGetProgrami(p, GL20.GL_LINK_STATUS) == 0 ? 0 : p;
         }
-        boolean wanted = program > 0 && WatermarkConfig.SKY.get() > 0 && level.dimension() == World.OVERWORLD;
+        boolean wanted = program > 0 && !WatermarkConfig.ULTRA.get() && WatermarkConfig.SKY.get() > 0 && level.dimension() == World.OVERWORLD;
         if (wanted) level.effects().setSkyRenderHandler(HANDLER);
         else if (level.effects().getSkyRenderHandler() == HANDLER) level.effects().setSkyRenderHandler(null);
     }
@@ -127,7 +127,7 @@ public class AnimeSky {
     public static void onFogColor(EntityViewRenderEvent.FogColors event) {
         ClientWorld level = Minecraft.getInstance().level;
         int mode = WatermarkConfig.SKY.get();
-        if (level == null || mode == 0 || level.dimension() != World.OVERWORLD
+        if (level == null || mode == 0 || WatermarkConfig.ULTRA.get() || level.dimension() != World.OVERWORLD
                 || !event.getInfo().getFluidInCamera().isEmpty()) return;
         int c = COLORS[mode][0];
         event.setRed((c >> 16 & 255) / 255f);

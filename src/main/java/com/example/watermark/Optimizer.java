@@ -27,7 +27,7 @@ public class Optimizer {
 
     @SuppressWarnings("unchecked")
     private static <T> boolean apply(String name, Supplier<T> get, Consumer<T> set, T low) {
-        if (WatermarkConfig.on(name) || WatermarkConfig.MAXFPS.get() && !name.equals("NoBob")) {
+        if (WatermarkConfig.on(name) || (WatermarkConfig.MAXFPS.get() || WatermarkConfig.ULTRA.get()) && !name.equals("NoBob")) {
             if (OLD.containsKey(name)) return false;
             OLD.put(name, get.get());
             set.accept(low);
@@ -48,7 +48,7 @@ public class Optimizer {
         reload |= apply("FastGraphics", () -> o.graphicsMode, v -> o.graphicsMode = v, GraphicsFanciness.FAST);
         reload |= apply("NoSmoothLight", () -> o.ambientOcclusion, v -> o.ambientOcclusion = v, AmbientOcclusionStatus.OFF);
         reload |= apply("NoBiomeBlend", () -> o.biomeBlendRadius, v -> o.biomeBlendRadius = v, 0);
-        reload |= apply("Distance6", () -> o.renderDistance, v -> o.renderDistance = v, 6);
+        reload |= apply("Distance6", () -> o.renderDistance, v -> o.renderDistance = v, WatermarkConfig.ULTRA.get() ? 4 : 6);
         apply("NoClouds", () -> o.renderClouds, v -> o.renderClouds = v, CloudOption.OFF);
         apply("FewParticles", () -> o.particles, v -> o.particles = v, ParticleStatus.MINIMAL);
         apply("NoShadows", () -> o.entityShadows, v -> o.entityShadows = v, false);
@@ -57,14 +57,19 @@ public class Optimizer {
         if (apply("NoVsync", () -> o.enableVsync, v -> o.enableVsync = v, false)) {
             mc.getWindow().updateVsync(o.enableVsync);
         }
+        // без ограничения кадров
+        if (WatermarkConfig.ULTRA.get() && o.framerateLimit < 260) {
+            o.framerateLimit = 260;
+            mc.getWindow().setFramerateLimit(260);
+        }
         if (reload) mc.levelRenderer.allChanged();
     }
 
     @SubscribeEvent
     public static void onLiving(RenderLivingEvent.Pre<?, ?> event) {
         Minecraft mc = Minecraft.getInstance();
-        if ((WatermarkConfig.on("CullMobs") || WatermarkConfig.MAXFPS.get()) && mc.player != null && !(event.getEntity() instanceof PlayerEntity)
-                && event.getEntity().distanceToSqr(mc.player) > 32 * 32) {
+        if ((WatermarkConfig.on("CullMobs") || WatermarkConfig.MAXFPS.get() || WatermarkConfig.ULTRA.get()) && mc.player != null && !(event.getEntity() instanceof PlayerEntity)
+                && event.getEntity().distanceToSqr(mc.player) > (WatermarkConfig.ULTRA.get() ? 20 * 20 : 32 * 32)) {
             event.setCanceled(true);
         }
     }

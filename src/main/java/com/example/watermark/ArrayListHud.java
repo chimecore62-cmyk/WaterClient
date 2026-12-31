@@ -48,7 +48,7 @@ public class ArrayListHud {
             if (shown < 0.02f || y < height / 2 + 45) continue;
             int w = mc.font.width(name);
             int x = width - (int) ((w + 6) * shown);
-            int color = java.awt.Color.HSBtoRGB(0.5f + 0.25f * (float) Math.sin(now / 700.0 + y / 40.0), 0.65f, 1f);
+            int color = (y / 10) % 2 == 0 ? Gfx.a() : Gfx.b();
             AbstractGui.fill(ms, x - 2, y - 1, width, y + 9, 0x60000000);
             AbstractGui.fill(ms, x + w + 3, y - 1, x + w + 5, y + 9, color);
             mc.font.drawShadow(ms, name, x, y, color);

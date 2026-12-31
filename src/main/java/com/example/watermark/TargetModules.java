@@ -68,8 +68,8 @@ public class TargetModules {
         MatrixStack ms = event.getMatrixStack();
         int x = mc.getWindow().getGuiScaledWidth() / 2 + 14;
         int y = mc.getWindow().getGuiScaledHeight() / 2 + 12;
-        Glass.grab();
-        Glass.panel(ms, x, y, 140, 44, 10, 1, 0.1f);
+        Gfx.glass(ms, x, y, 140, 44, 8, 0xA0101018);
+        Gfx.outline(ms, x, y, 140, 44, 8, Gfx.a(), Gfx.b());
 
         RenderSystem.color4f(1, 1, 1, 1);
         if (target instanceof AbstractClientPlayerEntity) {
@@ -82,9 +82,9 @@ public class TargetModules {
         }
 
         String name = mc.font.plainSubstrByWidth(target.getName().getString(), 90);
-        mc.font.drawShadow(ms, name, x + 44, y + 7, 0xFFFFFF);
+        Gfx.text(ms, name, x + 44, y + 3, 10, 0xFFFFFFFF, true);
         float hp = target.getHealth(), max = Math.max(1, target.getMaxHealth());
-        mc.font.drawShadow(ms, String.format("%.1f HP", hp), x + 44, y + 19, 0xDDDDDD);
+        Gfx.text(ms, String.format("%.1f HP", hp), x + 44, y + 16, 9, 0xFFDDDDDD, false);
         float part = MathHelper.clamp(hp / max, 0, 1);
         int color = 0xFF000000 | java.awt.Color.HSBtoRGB(part * 0.33f, 0.8f, 1f);
         AbstractGui.fill(ms, x + 44, y + 32, x + 132, y + 37, 0x80000000);

@@ -3,7 +3,7 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -13,7 +13,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 7.5.1
-          cache-disabled: true
+          cache-disabled: false
       - name: Download MP3 decoder
         run: mkdir -p libs && curl -sSfL --retry 3 -o libs/jlayer-1.0.1.jar https://repo.maven.apache.org/maven2/javazoom/jlayer/1.0.1/jlayer-1.0.1.jar
       - run: gradle build --no-daemon --stacktrace || (sleep 30 && gradle build --no-daemon --stacktrace)

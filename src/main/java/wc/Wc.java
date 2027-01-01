@@ -30,6 +30,10 @@ public class Wc {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new WorldLyrics());
+        Effects effects = new Effects();
+        MinecraftForge.EVENT_BUS.register(effects);
+        MinecraftForge.EVENT_BUS.register(new Features(effects));
+        MinecraftForge.EVENT_BUS.register(new World3D());
     }
 
     @SubscribeEvent

@@ -12,7 +12,7 @@ import java.util.List;
 /** Меню: боковая панель, поиск и карточки в две колонки. */
 public class Menu extends Screen {
     private static final float W = 690, H = 500;
-    private static final String[] ICONS = {"◎", "▣", "⚙", "♦", "☰", "♫", "✦", "■"};
+    private static final String[] ICONS = {"×", "◎", "▣", "✦", "►", "⚙", "♦", "☰", "♫", "♥", "■"};
     private static int tab = Module.HUD;
     private final Screen parent;
     private String search = "";
@@ -52,7 +52,7 @@ public class Menu extends Screen {
             if (!m.options.isEmpty()) c.settings = () -> opened = m;
         }
         if (!find.isEmpty()) return out;
-        if (tab == 6) {
+        if (tab == Module.THEME) {
             for (int i = 0; i < Gfx.THEME_NAMES.length; i++) {
                 int n = i;
                 Card c = card(out, Gfx.THEME_NAMES[i], tr("Цвет клиента", "Client color"), "✦");
@@ -62,7 +62,30 @@ public class Menu extends Screen {
         } else if (tab == Module.MUSIC) {
             card(out, tr("Открыть плеер", "Open player"), tr("Песни, перемотка, текст", "Songs, seeking, lyrics"), "►")
                     .click = () -> minecraft.setScreen(new PlayerScreen(this));
-        } else if (tab == 7) {
+        } else if (tab == Module.COMBAT) {
+            card(out, tr("Проверить эффект", "Test effect"), tr("Килл-эффект перед тобой", "Kill effect in front of you"), "►").click = () -> {
+                if (minecraft.player == null) return;
+                double yaw = Math.toRadians(minecraft.player.yRot);
+                Effects.kill(minecraft.player.getX() - Math.sin(yaw) * 4, minecraft.player.getY(), minecraft.player.getZ() + Math.cos(yaw) * 4, 1.8);
+                onClose();
+            };
+        } else if (tab == Module.CONFIGS) {
+            for (int i = 1; i <= 3; i++) {
+                int slot = i;
+                card(out, tr("Сохранить ", "Save ") + i, tr("Запомнить настройки в слот", "Store settings in slot"), "▣").click = () -> Config.saveSlot(slot);
+                card(out, tr("Загрузить ", "Load ") + i, Config.hasSlot(i) ? tr("Вернуть настройки из слота", "Restore from slot")
+                        : tr("Слот пустой", "Slot is empty"), "►").click = () -> Config.loadSlot(slot);
+            }
+            card(out, tr("Всё красиво", "All visuals"), tr("Включить combat, визуалы и косметику", "Enable combat, visuals, cosmetics"), "✦").click = () -> {
+                for (Module m : Module.ALL) {
+                    if ((m.tab == Module.COMBAT || m.tab == Module.COSMETICS) && !m.on()) m.toggle();
+                }
+                for (Module m : new Module[]{Module.BLOCK_BOX, Module.JUMP, Module.TRAIL, Module.AMBIENT, Module.CROSSHAIR}) if (!m.on()) m.toggle();
+                if (Module.LITE.on()) Module.LITE.toggle();
+            };
+            card(out, tr("Максимум FPS", "Max FPS"), tr("Включить оптимизацию и Lite", "Enable optimization and Lite"), "►").click = () -> {
+                for (Module m : Module.ALL) if (m.tab == Module.OPT && !m.on()) m.toggle();
+            };
             card(out, tr("Сбросить всё", "Reset all"), tr("Вернуть настройки по умолчанию", "Restore defaults"), "×").click = Config::reset;
         }
         return out;
@@ -106,18 +129,18 @@ public class Menu extends Screen {
 
         String[] names = english() ? Module.TABS_EN : Module.TABS;
         for (int i = 0; i < names.length; i++) {
-            float ty = 84 + i * 40;
+            float ty = 70 + i * 30;
             boolean sel = i == tab && search.isEmpty();
             if (sel) {
-                Gfx.glow(ms, 14, ty, 174, 34, 10, a, 6);
-                Gfx.gradient(ms, 14, ty, 174, 34, 10, Gfx.fade(a, 0.55f), Gfx.fade(a2, 0.25f));
-                Gfx.border(ms, 14, ty, 174, 34, 10, Gfx.fade(a, 0.9f), 1);
-                Gfx.rect(ms, 14, ty + 8, 3, 18, 1.5f, 0xFFFFFFFF);
-            } else if (x > 14 && x < 188 && y > ty && y < ty + 34) {
-                Gfx.rect(ms, 14, ty, 174, 34, 10, 0x18FFFFFF);
+                Gfx.glow(ms, 14, ty, 174, 27, 9, a, 5);
+                Gfx.gradient(ms, 14, ty, 174, 27, 9, Gfx.fade(a, 0.55f), Gfx.fade(a2, 0.25f));
+                Gfx.border(ms, 14, ty, 174, 27, 9, Gfx.fade(a, 0.9f), 1);
+                Gfx.rect(ms, 14, ty + 5, 3, 17, 1.5f, 0xFFFFFFFF);
+            } else if (x > 14 && x < 188 && y > ty && y < ty + 27) {
+                Gfx.rect(ms, 14, ty, 174, 27, 9, 0x18FFFFFF);
             }
-            Gfx.text(ms, ICONS[i], 28, ty + 7, 14, sel ? 0xFFFFFFFF : 0xFF8A82A0, false);
-            Gfx.text(ms, names[i], 52, ty + 8, 13, sel ? 0xFFFFFFFF : 0xFFB4ADC8, sel);
+            Gfx.text(ms, ICONS[i], 28, ty + 4, 13, sel ? 0xFFFFFFFF : 0xFF8A82A0, false);
+            Gfx.text(ms, names[i], 52, ty + 5, 12, sel ? 0xFFFFFFFF : 0xFFB4ADC8, sel);
         }
 
         // язык и профиль
@@ -236,7 +259,7 @@ public class Menu extends Screen {
         if (Math.hypot(x - 658, y - 36) < 17) onClose();
         else if (Math.hypot(x - 622, y - 36) < 17) minecraft.setScreen(new PlayerScreen(this));
         for (int i = 0; i < Module.TABS.length; i++) {
-            if (x > 14 && x < 188 && y > 84 + i * 40 && y < 118 + i * 40) {
+            if (x > 14 && x < 188 && y > 70 + i * 30 && y < 99 + i * 30) {
                 tab = i;
                 search = "";
                 scroll = 0;
@@ -250,6 +273,7 @@ public class Menu extends Screen {
                 if (x < cx || x > cx + 224 || y < cy || y > cy + 70) continue;
                 Card c = cards.get(i);
                 // шестерёнка или правый клик открывают настройки
+                Effects.click();
                 if (c.settings != null && (button == 1 || x > cx + 148 && x < cx + 176 && y < cy + 40)) c.settings.run();
                 else c.click.run();
             }

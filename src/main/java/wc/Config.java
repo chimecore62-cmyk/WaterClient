@@ -51,6 +51,33 @@ public class Config {
         dirty = true;
     }
 
+    private static File slot(int n) {
+        return new File(dir(""), "slot" + n + ".json");
+    }
+
+    public static boolean hasSlot(int n) {
+        return slot(n).isFile();
+    }
+
+    public static void saveSlot(int n) {
+        try {
+            Files.write(slot(n).toPath(), data.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void loadSlot(int n) {
+        if (!hasSlot(n)) return;
+        try {
+            data = new JsonParser().parse(new String(Files.readAllBytes(slot(n).toPath()), StandardCharsets.UTF_8)).getAsJsonObject();
+            dirty = true;
+            save();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void reset() {
         data = new JsonObject();
         dirty = true;

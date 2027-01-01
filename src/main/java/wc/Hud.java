@@ -50,6 +50,7 @@ public class Hud {
         if (Module.POTIONS.on()) potions(ms);
         if (Module.TARGET.on()) target(ms, w, h, now);
         if (Module.PLAYER.on()) player(ms, w);
+        HudExtra.draw(ms, w, h, fps, now);
     }
 
     private void watermark(MatrixStack ms, int width) {

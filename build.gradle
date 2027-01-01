@@ -20,19 +20,15 @@ minecraft {
     mappings channel: 'official', version: '1.16.5'
 }
 
-repositories { mavenCentral() }
-
-// декодер MP3 кладём прямо в jar
-configurations { shade }
-
 dependencies {
     minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
-    implementation 'javazoom:jlayer:1.0.1'
-    shade 'javazoom:jlayer:1.0.1'
+    // JLayer (LGPL) лежит в libs, чтобы сборка не ходила за ним в сеть
+    implementation files('libs/jlayer-1.0.1.jar')
 }
 
 jar {
-    from { configurations.shade.collect { zipTree(it) } }
+    // декодер MP3 кладём прямо в jar
+    from zipTree('libs/jlayer-1.0.1.jar')
 }
 
 tasks.withType(JavaCompile) {

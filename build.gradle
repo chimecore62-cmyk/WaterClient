@@ -1,11 +1,14 @@
 buildscript {
     repositories {
-        maven { url = 'https://maven.minecraftforge.net' }
         mavenCentral()
+        maven { url = 'https://maven.minecraftforge.net' }
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+'
     }
+}
+repositories {
+    mavenCentral()
 }
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'java'

@@ -130,6 +130,7 @@ public class Features {
         if (p == null || mc.level == null) return;
         effects.tick();
         World3D.tick();
+        Sky.tick();
         More.tick();
 
         if (Module.TIME_CHANGER.on()) mc.level.setDayTime(new long[]{23500, 6000, 12500, 15000, 18000}[Module.TIME.get()]);
@@ -191,8 +192,8 @@ public class Features {
 
     @SubscribeEvent
     public void onFogColor(EntityViewRenderEvent.FogColors e) {
-        if (!Module.FOG.on()) return;
-        int c = Draw3D.color(Module.FOG_COLOR, 0);
+        if (!Module.FOG.on() && !Sky.active()) return;
+        int c = Module.FOG.on() ? Draw3D.color(Module.FOG_COLOR, 0) : Sky.horizon();
         e.setRed((c >> 16 & 255) / 255f);
         e.setGreen((c >> 8 & 255) / 255f);
         e.setBlue((c & 255) / 255f);

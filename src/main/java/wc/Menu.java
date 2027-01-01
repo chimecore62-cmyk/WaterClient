@@ -72,6 +72,10 @@ public class Menu extends Screen {
         } else if (tab == Module.HUD) {
             card(out, tr("Переместить HUD", "Move HUD"), tr("Перетащи элементы пальцем", "Drag elements"), "✦").click = () -> minecraft.setScreen(new HudEditor(this));
         } else if (tab == Module.VISUALS) {
+            card(out, tr("Следующее небо", "Next sky"), Module.SKY_KIND.values[Module.SKY_KIND.get()], "◎").click = () -> {
+                if (Module.SKY.on()) Module.SKY_KIND.next();
+                else Module.SKY.toggle();
+            };
             card(out, tr("Салют!", "Fireworks!"), tr("Запустить прямо сейчас", "Launch right now"), "✦").click = () -> {
                 More.salute();
                 onClose();

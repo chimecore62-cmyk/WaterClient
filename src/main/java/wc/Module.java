@@ -102,6 +102,8 @@ public class Module {
     static final Module TARGET = new Module(COMBAT, "TargetHUD", "♥", true, "Здоровье того, на кого смотришь", "Health of who you look at");
 
     // ---------- визуалы ----------
+    static final Option SKY_KIND = opt("sky.kind", "Небо", 0, "Галактика", "Закат", "Сияние", "Сакура", "Кровавая луна", "Облака", "Новый год");
+    static final Module SKY = new Module(VISUALS, "Custom Sky", "✦", false, "7 небес без шейдеров", "7 skies without shaders", SKY_KIND);
     static final Option STEP_COLOR = color("steps.color"), LAND_COLOR = color("land.color"), SHOT_COLOR = color("shot.color");
     static final Module FOOTPRINTS = new Module(VISUALS, "Footprints", "◎", false, "Светящиеся следы", "Glowing footprints", STEP_COLOR);
     static final Module LANDING = new Module(VISUALS, "Landing Wave", "◎", true, "Волна при приземлении", "Wave on landing", LAND_COLOR);

@@ -42,14 +42,18 @@ public class Hud {
             frames = 0;
             second = now;
         }
+        Extras.move("watermark");
         if (Module.WATERMARK.on()) watermark(ms, w);
         if (Module.LINE.on()) lyric(ms, w, now);
-        if (Module.COORDS.on()) coords(ms, h);
-        if (Module.KEYS.on()) keys(ms, h);
-        if (Module.ARMOR.on()) armor(ms, w, h);
-        if (Module.POTIONS.on()) potions(ms);
-        if (Module.TARGET.on()) target(ms, w, h, now);
-        if (Module.PLAYER.on()) player(ms, w);
+        Extras.back();
+        if (Module.COORDS.on()) { Extras.move("coords"); coords(ms, h); Extras.back(); }
+        if (Module.KEYS.on()) { Extras.move("keys"); keys(ms, h); Extras.back(); }
+        if (Module.ARMOR.on()) { Extras.move("armor"); armor(ms, w, h); Extras.back(); }
+        if (Module.POTIONS.on()) { Extras.move("potions"); potions(ms); Extras.back(); }
+        if (Module.TARGET.on()) { Extras.move("target"); target(ms, w, h, now); Extras.back(); }
+        if (Module.PLAYER.on()) { Extras.move("player"); player(ms, w); Extras.back(); }
+        if (Module.GRAPH.on()) Extras.graph(ms, w, fps, now);
+        Extras.drawNotes(ms, w, h, now);
         HudExtra.draw(ms, w, h, fps, now);
     }
 

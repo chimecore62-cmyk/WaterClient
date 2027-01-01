@@ -59,6 +59,7 @@ public class Module {
 
     void toggle() {
         Config.set("on." + id, on() ? 0 : 1);
+        Extras.note(id + (on() ? " включён" : " выключен"), on());
     }
 
     private static Option opt(String key, String name, int standard, String... values) {
@@ -74,7 +75,7 @@ public class Module {
     }
 
     // ---------- combat ----------
-    static final Option KILL_TYPE = opt("kill.type", "Эффект", 0, "Душа", "Молния", "Взрыв", "Вихрь", "Салют", "Сердца", "Надгробие", "Кристаллы", "Спираль", "Случайный");
+    static final Option KILL_TYPE = opt("kill.type", "Эффект", 0, "Душа", "Молния", "Взрыв", "Вихрь", "Салют", "Сердца", "Надгробие", "Кристаллы", "Спираль", "Чёрная дыра", "Столб света", "Пузыри", "Конфетти", "Портал", "Случайный");
     static final Option KILL_COLOR = color("kill.color"), KILL_SIZE = size("kill.size");
     static final Option KILL_TIME = opt("kill.time", "Длительность", 1, "1 сек", "2 сек", "3 сек", "5 сек");
     static final Option HIT_SOUND = opt("hit.sound", "Звук", 0, "Орб", "Стрела", "Колокольчик", "Пинг", "Щелчок", "Стекло", "Ксилофон");
@@ -101,6 +102,10 @@ public class Module {
     static final Module TARGET = new Module(COMBAT, "TargetHUD", "♥", true, "Здоровье того, на кого смотришь", "Health of who you look at");
 
     // ---------- визуалы ----------
+    static final Option STEP_COLOR = color("steps.color"), LAND_COLOR = color("land.color"), SHOT_COLOR = color("shot.color");
+    static final Module FOOTPRINTS = new Module(VISUALS, "Footprints", "◎", false, "Светящиеся следы", "Glowing footprints", STEP_COLOR);
+    static final Module LANDING = new Module(VISUALS, "Landing Wave", "◎", true, "Волна при приземлении", "Wave on landing", LAND_COLOR);
+    static final Module PROJECTILES = new Module(VISUALS, "Projectile Trails", "►", false, "Шлейф за стрелами и жемчугом", "Trails behind arrows and pearls", SHOT_COLOR);
     static final Module FULLBRIGHT = new Module(VISUALS, "Fullbright", "✦", false, "Видно в темноте", "See in the dark");
     static final Option TIME = opt("time", "Время", 0, "Утро", "День", "Закат", "Ночь", "Полночь");
     static final Module TIME_CHANGER = new Module(VISUALS, "Time Changer", "◎", false, "Своё время суток", "Your own time of day", TIME);
@@ -144,6 +149,14 @@ public class Module {
     static final Module ITEMS = new Module(HUD, "Item Counter", "■", false, "Тотемы, яблоки, жемчуг, стрелы", "Totems, apples, pearls, arrows");
 
     // ---------- косметика ----------
+    static final Option KATANA_COLOR = color("katana.color"), FLY_COLOR = color("fly.color"), PHONES_COLOR = color("phones.color");
+    static final Option GLASS_COLOR = color("glass.color"), SCARF_COLOR = color("scarf.color");
+    static final Module KATANA = new Module(COSMETICS, "Katana", "×", false, "Катана за спиной", "Katana on your back", KATANA_COLOR);
+    static final Module BUTTERFLIES = new Module(COSMETICS, "Butterflies", "✦", false, "Бабочки вокруг тебя", "Butterflies around you", FLY_COLOR);
+    static final Module PHONES = new Module(COSMETICS, "Headphones", "♫", false, "Наушники", "Headphones", PHONES_COLOR);
+    static final Module GLASSES = new Module(COSMETICS, "Glasses", "■", false, "Очки", "Glasses", GLASS_COLOR);
+    static final Module SCARF = new Module(COSMETICS, "Scarf", "☰", false, "Шарф развевается", "Waving scarf", SCARF_COLOR);
+    static final Module JETPACK = new Module(COSMETICS, "Jetpack", "►", false, "Ранец с огнём в прыжке", "Jetpack with flames");
     static final Option WING_TYPE = opt("wings.type", "Вид", 0, "Ангел", "Демон", "Бабочка", "Энергия");
     static final Option WING_COLOR = color("wings.color");
     static final Module WINGS = new Module(COSMETICS, "Wings", "✦", false, "Машущие 3D-крылья", "Flapping 3D wings", WING_TYPE, WING_COLOR);
@@ -198,6 +211,9 @@ public class Module {
     static final Module MAIN_MENU = new Module(MISC, "Main Menu", "■", true, "Своё главное меню", "Custom main menu");
 
     // ---------- утилиты ----------
+    static final Module WAYPOINTS = new Module(UTILS, "Waypoints", "♦", true, "Метки и лучи к ним", "Markers with beams");
+    static final Module NOTIFY = new Module(UTILS, "Notifications", "☰", true, "Всплывающие уведомления", "Popup notifications");
+    static final Module GRAPH = new Module(HUD, "FPS Graph", "▣", false, "График FPS", "FPS graph");
     static final Module DEATH_POINT = new Module(UTILS, "Death Point", "×", true, "Где умер и сколько идти", "Where you died and how far");
     static final Module DURABILITY = new Module(UTILS, "Durability Warning", "♜", true, "Предупредить, что вещь ломается", "Warn before item breaks");
     static final Module NETHER = new Module(UTILS, "Nether Coords", "◎", false, "Координаты в другом мире", "Coordinates in other dimension");

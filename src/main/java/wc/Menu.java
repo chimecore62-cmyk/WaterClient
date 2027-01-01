@@ -69,6 +69,16 @@ public class Menu extends Screen {
                 Effects.kill(minecraft.player.getX() - Math.sin(yaw) * 4, minecraft.player.getY(), minecraft.player.getZ() + Math.cos(yaw) * 4, 1.8);
                 onClose();
             };
+        } else if (tab == Module.HUD) {
+            card(out, tr("Переместить HUD", "Move HUD"), tr("Перетащи элементы пальцем", "Drag elements"), "✦").click = () -> minecraft.setScreen(new HudEditor(this));
+        } else if (tab == Module.UTILS) {
+            for (int i = 1; i <= 3; i++) {
+                int n = i;
+                Card c = card(out, tr("Метка ", "Marker ") + i, Extras.hasPoint(i) ? Extras.point(i, "x") + " " + Extras.point(i, "y") + " " + Extras.point(i, "z")
+                        : tr("Поставить там, где стоишь", "Place where you stand"), "♦");
+                c.on = Extras.hasPoint(i);
+                c.click = () -> Extras.togglePoint(n);
+            }
         } else if (tab == Module.CONFIGS) {
             for (int i = 1; i <= 3; i++) {
                 int slot = i;

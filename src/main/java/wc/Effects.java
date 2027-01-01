@@ -99,7 +99,8 @@ public class Effects {
         k.born = System.currentTimeMillis();
         k.life = new long[]{1000, 2000, 3000, 5000}[Module.KILL_TIME.get()];
         int type = Module.KILL_TYPE.get();
-        k.type = type == 9 ? RANDOM.nextInt(9) : type;
+        int kinds = Module.KILL_TYPE.values.length - 1;
+        k.type = type == kinds ? RANDOM.nextInt(kinds) : type;
         k.color = Draw3D.color(Module.KILL_COLOR, RANDOM.nextFloat());
         k.scale = new float[]{0.7f, 1f, 1.4f, 2f}[Module.KILL_SIZE.get()];
         k.seed = RANDOM.nextLong();
@@ -301,6 +302,64 @@ public class Effects {
                         double grow = Math.min(1, Math.max(0, t * 5 - r.nextDouble())), h = (0.5 + r.nextDouble() * 0.9) * s * grow;
                         Draw3D.gem(k.x + Math.cos(a) * far, k.y + h * 0.6, k.z + Math.sin(a) * far, 0.16 * s, h, a, Draw3D.argb(k.color, fade * 0.85f));
                     }
+                    break;
+                }
+                case 9: { // чёрная дыра: всё затягивает внутрь
+                    Draw3D.sprite(Draw3D.DOT, k.x, mid, k.z, 0.35 * s * Math.sin(Math.PI * t), 0, Draw3D.argb(0xFF05000A, fade));
+                    for (int i = 0; i < 48; i++) {
+                        double q = (i / 48.0 + sec * 0.7) % 1.0, a = i * 2.4 + sec * 6 + q * 5, far = (1 - q) * 2.2 * s;
+                        Draw3D.sprite(Draw3D.DOT, k.x + Math.cos(a) * far, mid + Math.sin(i * 1.7) * far * 0.35, k.z + Math.sin(a) * far, 0.05 * s, 0, c);
+                    }
+                    Draw3D.ring(k.x, mid, k.z, 0.4 * s, 0.9 * s, c, none, 32);
+                    break;
+                }
+                case 10: { // столб света
+                    double r = 0.55 * s * Math.min(1, t * 4);
+                    for (int i = 0; i < 16; i++) {
+                        double a = i * Math.PI / 8 + sec, b = a + Math.PI / 8;
+                        Draw3D.quad(new double[]{k.x + Math.cos(a) * r, k.y, k.z + Math.sin(a) * r}, new double[]{k.x + Math.cos(b) * r, k.y, k.z + Math.sin(b) * r},
+                                new double[]{k.x + Math.cos(b) * r, k.y + 12, k.z + Math.sin(b) * r}, new double[]{k.x + Math.cos(a) * r, k.y + 12, k.z + Math.sin(a) * r},
+                                soft, soft, none, none);
+                    }
+                    for (int i = 0; i < 10; i++) {
+                        double h = (sec * 2 + i * 0.6) % 6;
+                        Draw3D.sprite(Draw3D.STAR, k.x + Math.cos(i * 2.1) * r * 1.4, k.y + h, k.z + Math.sin(i * 2.1) * r * 1.4, 0.1 * s, sec * 3, c);
+                    }
+                    break;
+                }
+                case 11: { // пузыри
+                    Random r = new Random(k.seed);
+                    for (int i = 0; i < 22; i++) {
+                        double x = k.x + (r.nextDouble() - 0.5) * 1.8 * s, z = k.z + (r.nextDouble() - 0.5) * 1.8 * s;
+                        double h = t * (1.5 + r.nextDouble() * 2.5) * s, size = (0.05 + r.nextDouble() * 0.1) * s;
+                        Draw3D.sprite(Draw3D.DOT, x + Math.sin(sec * 4 + i) * 0.1, k.y + h, z, size, 0, Draw3D.argb(k.color, fade * 0.55f));
+                        Draw3D.sprite(Draw3D.DOT, x + Math.sin(sec * 4 + i) * 0.1 - size * 0.3, k.y + h + size * 0.3, z, size * 0.25, 0, Draw3D.argb(0xFFFFFFFF, fade));
+                    }
+                    break;
+                }
+                case 12: { // конфетти
+                    Random r = new Random(k.seed);
+                    int[] colors = {0xFFFF4055, 0xFFFFC83D, 0xFF4DE88A, 0xFF55CCFF, 0xFFC45CFF};
+                    for (int i = 0; i < 60; i++) {
+                        double a = r.nextDouble() * Math.PI * 2, far = r.nextDouble() * 2 * s * Math.sqrt(t), up = 2 + r.nextDouble() * 3;
+                        double h = mid + up * t - 4 * t * t;
+                        Draw3D.sprite(Draw3D.DIAMOND, k.x + Math.cos(a) * far, h, k.z + Math.sin(a) * far, 0.07 * s, sec * 8 + i, Draw3D.argb(colors[i % 5], fade));
+                    }
+                    break;
+                }
+                case 13: { // портал: вертикальное вращающееся кольцо
+                    double r = 1.1 * s * Math.min(1, t * 3), cy = k.y + 1.2 * s;
+                    for (int ring = 0; ring < 3; ring++) {
+                        double px = 0, py = 0, rr = r * (1 - ring * 0.25);
+                        for (int i = 0; i <= 32; i++) {
+                            double a = i * Math.PI / 16 + sec * (ring % 2 == 0 ? 4 : -4);
+                            double x = Math.cos(a) * rr, y = Math.sin(a) * rr * 1.25;
+                            if (i > 0 && (i + ring) % 5 != 0) Draw3D.line(k.x + px, cy + py, k.z, k.x + x, cy + y, k.z, 0.08 * s, c, c);
+                            px = x;
+                            py = y;
+                        }
+                    }
+                    Draw3D.sprite(Draw3D.DOT, k.x, cy, k.z, r * 0.7, 0, soft);
                     break;
                 }
                 default: { // двойная спираль

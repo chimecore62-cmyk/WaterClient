@@ -57,12 +57,90 @@ final class Cosmetics {
                 if (i % 2 == 0) Draw3D.gem(x + Math.cos(m) * (r + 0.01), h + 0.05, z + Math.sin(m) * (r + 0.01), 0.03, 0.04, time, 0xFFFF3355);
             }
         }
+        // дальше то, что поворачивается вместе с головой
+        double bodySin = sin, bodyCos = cos;
+        double look = Math.toRadians(MathHelper.rotLerp(pt, p.yHeadRotO, p.yHeadRot));
+        sin = Math.sin(look);
+        cos = Math.cos(look);
+        if (Module.PHONES.on()) {
+            int c = Draw3D.color(Module.PHONES_COLOR, 0);
+            for (int side = -1; side <= 1; side += 2) {
+                double[] ear = at(side * 0.29, head - 0.24, 0);
+                Draw3D.cube(ear[0], ear[1], ear[2], 0.08, look, c);
+                line(ear, at(side * 0.24, head + 0.02, 0), 0.05, c, c);
+                line(at(side * 0.24, head + 0.02, 0), at(0, head + 0.07, 0), 0.05, c, c);
+            }
+        }
+        if (Module.GLASSES.on()) {
+            int c = Draw3D.color(Module.GLASS_COLOR, 0), lens = Draw3D.argb(c, 0.6f);
+            for (int side = -1; side <= 1; side += 2) {
+                double[] a = at(side * 0.03, head - 0.17, 0.27), b = at(side * 0.19, head - 0.17, 0.27);
+                double[] d = at(side * 0.03, head - 0.27, 0.27), e = at(side * 0.19, head - 0.27, 0.27);
+                Draw3D.quad(a, b, e, d, lens, lens, lens, lens);
+                line(a, b, 0.018, c, c);
+                line(b, e, 0.018, c, c);
+                line(e, d, 0.018, c, c);
+                line(d, a, 0.018, c, c);
+                line(b, at(side * 0.26, head - 0.18, 0), 0.018, c, c);
+            }
+            line(at(-0.03, head - 0.2, 0.27), at(0.03, head - 0.2, 0.27), 0.018, c, c);
+        }
         if (Module.HORNS.on()) {
             int c = Draw3D.color(Module.HORN_COLOR, 0);
             for (int side = -1; side <= 1; side += 2) {
                 double[] a = at(side * 0.2, head - 0.08, 0.05), b = at(side * 0.33, head + 0.12, 0.08), tip = at(side * 0.28, head + 0.34, 0.12);
                 line(a, b, 0.12, Draw3D.shade(c, 0.5f), c);
                 line(b, tip, 0.07, c, Draw3D.shade(c, 1.4f));
+            }
+        }
+        sin = bodySin;
+        cos = bodyCos;
+        if (Module.KATANA.on()) {
+            int c = Draw3D.color(Module.KATANA_COLOR, 0);
+            double[] end = at(-0.42, 0.65 + duck, -0.24), guard = at(0.2, 1.4 + duck, -0.24), grip = at(0.4, 1.66 + duck, -0.24);
+            line(end, guard, 0.09, Draw3D.shade(c, 0.6f), c);
+            line(end, guard, 0.03, 0xFFFFFFFF, 0xFFFFFFFF);
+            line(at(0.13, 1.46 + duck, -0.24), at(0.27, 1.34 + duck, -0.24), 0.05, 0xFFFFC83D, 0xFFFFC83D);
+            line(guard, grip, 0.07, 0xFF1A1420, 0xFF3A2A44);
+        }
+        if (Module.SCARF.on()) {
+            int c = Draw3D.color(Module.SCARF_COLOR, 0);
+            Draw3D.ring(x, y + 1.42 + duck, z, 0.2, 0.33, c, Draw3D.shade(c, 0.7f), 20);
+            double[] last = at(0.14, 1.42 + duck, -0.24);
+            for (int i = 1; i <= 7; i++) {
+                double t = i / 7.0;
+                double[] next = at(0.14 + Math.sin(time * 5 - i * 0.8) * 0.08 * t, 1.42 + duck - t * (0.5 - speed * 0.4), -0.24 - t * (0.15 + speed * 0.7));
+                line(last, next, 0.16, Draw3D.shade(c, i % 2 == 0 ? 0.7f : 1f), Draw3D.shade(c, i % 2 == 0 ? 1f : 0.7f));
+                last = next;
+            }
+        }
+        if (Module.JETPACK.on()) {
+            for (int side = -1; side <= 1; side += 2) {
+                for (int i = 0; i < 2; i++) {
+                    double[] tank = at(side * 0.14, 0.95 + duck + i * 0.2, -0.27);
+                    Draw3D.cube(tank[0], tank[1], tank[2], 0.1, yaw, 0xFF6A7280);
+                }
+                if (!p.isOnGround()) {
+                    for (int i = 0; i < 7; i++) {
+                        double t = (time * 4 + i / 7.0) % 1.0;
+                        double[] f = at(side * 0.14, 0.82 + duck - t * 0.6, -0.27);
+                        Draw3D.sprite(Draw3D.DOT, f[0], f[1], f[2], 0.09 * (1 - t), 0, Draw3D.argb(t < 0.4 ? 0xFFFFE070 : 0xFFFF6A20, (float) (1 - t)));
+                    }
+                }
+            }
+        }
+        if (Module.BUTTERFLIES.on()) {
+            for (int i = 0; i < 4; i++) {
+                int c = Draw3D.color(Module.FLY_COLOR, i / 4f);
+                double a = time * (0.9 + i * 0.15) + i * 1.57;
+                double bx = x + Math.cos(a) * (0.9 + i * 0.12), bz = z + Math.sin(a) * (0.9 + i * 0.12);
+                double by = y + 0.9 + i * 0.3 + Math.sin(time * 2 + i) * 0.25, flap = Math.abs(Math.sin(time * 14 + i));
+                double fx = -Math.sin(a), fz = Math.cos(a), sx = Math.cos(a), sz = Math.sin(a);
+                for (int side = -1; side <= 1; side += 2) {
+                    double wx = bx + sx * side * 0.16 * (1 - flap * 0.7), wz = bz + sz * side * 0.16 * (1 - flap * 0.7), wy = by + flap * 0.12;
+                    Draw3D.tri(bx, by, bz, Draw3D.shade(c, 0.6f), wx + fx * 0.12, wy + 0.03, wz + fz * 0.12, c, wx - fx * 0.02, wy, wz - fz * 0.02, c);
+                    Draw3D.tri(bx, by, bz, Draw3D.shade(c, 0.6f), wx - fx * 0.03, wy, wz - fz * 0.03, c, wx - fx * 0.11, wy - 0.02, wz - fz * 0.11, Draw3D.shade(c, 1.3f));
+                }
             }
         }
         if (Module.ORBIT.on()) {

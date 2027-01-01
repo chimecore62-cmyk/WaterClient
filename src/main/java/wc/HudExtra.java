@@ -176,13 +176,22 @@ final class HudExtra {
             int[] d = Features.deathPoint;
             out.add("Смерть: " + d[0] + " " + d[1] + " " + d[2] + " (" + (int) Math.sqrt(p.distanceToSqr(d[0], d[1], d[2])) + " бл.)");
         }
+        if (Module.WAYPOINTS.on()) {
+            for (int i = 1; i <= 3; i++) {
+                if (!Extras.hasPoint(i) || Extras.point(i, "dim") != Extras.dimension()) continue;
+                int far = (int) Math.sqrt(p.distanceToSqr(Extras.point(i, "x"), Extras.point(i, "y"), Extras.point(i, "z")));
+                out.add("Метка " + i + ": " + far + " бл.");
+            }
+        }
         float y = height - 40 - out.size() * 13;
         if (Module.KEYS.on()) y -= 80;
+        Extras.move("info");
         for (String s : out) {
             Gfx.rect(ms, 4, y, Gfx.width(s, 7.5f, true) + 12, 12, 4, 0xB0140D22);
             Gfx.text(ms, s, 10, y + 1, 7.5f, 0xFFFFFFFF, true);
             y += 13;
         }
+        Extras.back();
         if (Module.BLOCK_NAME.on() && mc.hitResult instanceof BlockRayTraceResult && mc.hitResult.getType() == RayTraceResult.Type.BLOCK) {
             String s = mc.level.getBlockState(((BlockRayTraceResult) mc.hitResult).getBlockPos()).getBlock().getName().getString();
             float tw = Gfx.width(s, 8, true);

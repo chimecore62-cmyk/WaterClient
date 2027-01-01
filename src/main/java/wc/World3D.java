@@ -23,6 +23,8 @@ public class World3D {
     private static final List<double[]> TRAIL = new ArrayList<>();
     private static final List<double[]> JUMPS = new ArrayList<>();
     private static boolean grounded = true;
+    private static final List<double[]> STEPS = new ArrayList<>(), LANDS = new ArrayList<>();
+    private static int air, walk;
     private static BlockPos aimed;
 
     static void tick() {
@@ -32,6 +34,29 @@ public class World3D {
         boolean ground = p.isOnGround();
         if (Module.JUMP.on() && grounded && !ground && p.getDeltaMovement().y > 0.2) JUMPS.add(new double[]{p.getX(), p.yo, p.getZ(), now});
         grounded = ground;
+        if (ground) {
+            if (air > 6 && Module.LANDING.on()) LANDS.add(new double[]{p.getX(), p.getY(), p.getZ(), now});
+            air = 0;
+            if (Module.FOOTPRINTS.on() && Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) > 0.05 && ++walk % 5 == 0) {
+                double yaw = Math.toRadians(p.yRot), side = walk % 10 == 0 ? 0.15 : -0.15;
+                STEPS.add(new double[]{p.getX() + Math.cos(yaw) * side, p.getY(), p.getZ() + Math.sin(yaw) * side, now});
+            }
+        } else {
+            air++;
+        }
+        STEPS.removeIf(s -> now - s[3] > 3000);
+        LANDS.removeIf(s -> now - s[3] > 700);
+        if (Module.PROJECTILES.on() && !Module.LITE.on()) {
+            for (net.minecraft.entity.Entity en : Minecraft.getInstance().level.entitiesForRendering()) {
+                boolean shot = en instanceof net.minecraft.entity.projectile.AbstractArrowEntity || en instanceof net.minecraft.entity.projectile.ThrowableEntity;
+                if (!shot || Math.abs(en.getX() - en.xo) + Math.abs(en.getY() - en.yo) + Math.abs(en.getZ() - en.zo) < 0.1) continue;
+                for (int i = 0; i < 3; i++) {
+                    double k = i / 3.0;
+                    Effects.particle(Draw3D.DOT, en.xo + (en.getX() - en.xo) * k, en.yo + (en.getY() - en.yo) * k, en.zo + (en.getZ() - en.zo) * k,
+                            0, 0, 0, 0, 0.07f, 600, Draw3D.color(Module.SHOT_COLOR, i * 0.05f));
+                }
+            }
+        }
         JUMPS.removeIf(j -> now - j[3] > 900);
         if (Module.TRAIL.on()) TRAIL.add(new double[]{p.getX(), p.getY(), p.getZ(), now});
         TRAIL.removeIf(t -> now - t[3] > 700);
@@ -48,6 +73,8 @@ public class World3D {
     static void clear() {
         TRAIL.clear();
         JUMPS.clear();
+        STEPS.clear();
+        LANDS.clear();
     }
 
     @SubscribeEvent
@@ -87,7 +114,24 @@ public class World3D {
                         ca, cb, Draw3D.argb(cb, 0), Draw3D.argb(ca, 0));
             }
             ring(mc, pt, now);
+            for (double[] s : STEPS) {
+                float left = 1 - (float) (now - s[3]) / 3000f;
+                int c = Draw3D.color(Module.STEP_COLOR, left);
+                Draw3D.ring(s[0], s[1] + 0.02, s[2], 0, 0.11, Draw3D.argb(c, left), Draw3D.argb(c, left * 0.3f), 10);
+            }
+            for (double[] s : LANDS) {
+                float t = (float) (now - s[3]) / 700f;
+                int c = Draw3D.color(Module.LAND_COLOR, t);
+                Draw3D.ring(s[0], s[1] + 0.05, s[2], t * 1.5, t * 2.6, Draw3D.argb(c, 0), Draw3D.argb(c, (1 - t) * 0.8f), 40);
+            }
             if (!mc.options.getCameraType().isFirstPerson() && mc.player.isAlive() && !mc.player.isInvisible()) Cosmetics.draw(mc.player, pt, now);
+        }
+        for (int i = 1; i <= 3 && Module.WAYPOINTS.on(); i++) {
+            if (!Extras.hasPoint(i) || Extras.point(i, "dim") != Extras.dimension()) continue;
+            double x = Extras.point(i, "x") + 0.5, y = Extras.point(i, "y"), z = Extras.point(i, "z") + 0.5;
+            int c = Gfx.accent();
+            Draw3D.line(x, y, z, x, y + 60, z, 0.35, Draw3D.argb(c, 0.5f), Draw3D.argb(c, 0));
+            Draw3D.gem(x, y + 2 + Math.sin(now / 500.0) * 0.2, z, 0.25, 0.4, now / 700.0, c);
         }
         Draw3D.end();
         numbers(mc, ms, now);

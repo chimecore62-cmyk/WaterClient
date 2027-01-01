@@ -18,11 +18,13 @@ import java.util.Map;
 
 /** Гладкие скруглённые фигуры и шрифт. Без шейдеров и размытия, чтобы не лагало. */
 public class Gfx {
-    public static final String[] THEME_NAMES = {"Аметист", "Океан", "Закат", "Мята", "Роза", "Лёд"};
+    public static final String[] THEME_NAMES = {"Аметист", "Океан", "Закат", "Мята", "Роза", "Лёд", "Кровь", "Золото", "Киберпанк", "Лаванда", "Лайм", "Графит"};
     private static final int[][] THEMES = {{0xFF8B3DFF, 0xFF5B1FD6}, {0xFF22A7F0, 0xFF1D5FE0}, {0xFFFF8A3D, 0xFFE0345F},
-            {0xFF2FD18F, 0xFF12957F}, {0xFFFF5FA8, 0xFFC4307A}, {0xFF7FD8FF, 0xFF4A8BD0}};
+            {0xFF2FD18F, 0xFF12957F}, {0xFFFF5FA8, 0xFFC4307A}, {0xFF7FD8FF, 0xFF4A8BD0},
+            {0xFFE8303F, 0xFF8A0F25}, {0xFFFFC53D, 0xFFD07A12}, {0xFFFF2E97, 0xFF00D5E8}, {0xFFB9A6FF, 0xFF7C6BD6}, {0xFFA8E63D, 0xFF4FA81F}, {0xFF9AA4B8, 0xFF4C5468}};
     /** Множитель прозрачности всего, что рисуется: для плавных появлений. */
     public static float alpha = 1;
+    static int shiftX, shiftY;
 
     public static int accent() {
         return THEMES[Math.floorMod(Config.get("theme", 0), THEMES.length)][0];
@@ -232,6 +234,8 @@ public class Gfx {
     /** Обрезка по прямоугольнику в координатах интерфейса. */
     public static void scissor(float x, float y, float w, float h) {
         double k = Minecraft.getInstance().getWindow().getGuiScale();
+        x += shiftX;
+        y += shiftY;
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor((int) (x * k), (int) (Minecraft.getInstance().getWindow().getHeight() - (y + h) * k),
                 Math.max(0, (int) (w * k)), Math.max(0, (int) (h * k)));

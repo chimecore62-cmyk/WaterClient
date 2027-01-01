@@ -90,6 +90,22 @@ public class MusicPlayerModule extends Module {
         return base(f).replace('_', ' ').replaceAll("\\s*\\S+\\.(net|com|ru|org|me|kz)\\b", "").trim();
     }
 
+    public File currentFile() {
+        return index >= 0 ? tracks.get(index) : null;
+    }
+
+    /** Файл с текстом этой песни в config/myclient/lyrics. */
+    public static File lyricsFile(File song, String ext) {
+        return new File(ModuleManager.dir("lyrics"), base(song) + ext);
+    }
+
+    /** Точная позиция прямо сейчас, для тапов. */
+    public long livePosition() {
+        if (index < 0 || audio.loading()) return 0;
+        if (!silent) return audio.position();
+        return timerBase + (paused ? 0 : System.currentTimeMillis() - timerStart);
+    }
+
     public void refresh() {
         File playing = index >= 0 ? tracks.get(index) : null;
         List<File> found = new ArrayList<>();
@@ -123,9 +139,7 @@ public class MusicPlayerModule extends Module {
         index = Math.floorMod(i, tracks.size());
         File f = tracks.get(index);
 
-        File lrc = new File(ModuleManager.dir("lyrics"), base(f) + ".lrc");
-        if (!lrc.isFile()) lrc = new File(f.getParentFile(), base(f) + ".lrc");
-        lyrics = LrcParser.load(lrc);
+        lyrics = load(f);
 
         String name = pretty(f);
         int dash = name.indexOf(" - ");
@@ -148,6 +162,18 @@ public class MusicPlayerModule extends Module {
             audio.open(f);
         }
         refreshTexts();
+    }
+
+    private static LrcParser.Lyrics load(File song) {
+        File lrc = lyricsFile(song, ".lrc");
+        if (!lrc.isFile()) lrc = new File(song.getParentFile(), base(song) + ".lrc");
+        return LrcParser.load(lrc);
+    }
+
+    public void reloadLyrics() {
+        if (index < 0) return;
+        lyrics = load(tracks.get(index));
+        setLine(lyrics.indexAt(positionMs));
     }
 
     public void next() {

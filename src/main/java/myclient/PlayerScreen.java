@@ -6,6 +6,9 @@ import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.util.text.StringTextComponent;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 
 /** Список песен и переключатели. Крупные кнопки для телефона. */
@@ -13,6 +16,7 @@ public class PlayerScreen extends Screen {
     private static final int PER_PAGE = 5;
     private final Screen parent;
     private int page;
+    private String status = "";
 
     public PlayerScreen(Screen parent) {
         super(new StringTextComponent("Музыка"));
@@ -58,7 +62,41 @@ public class PlayerScreen extends Screen {
             ModuleManager.save();
             rebuild();
         });
-        button(width / 2 - 50, y + 24, 100, "Назад", this::onClose);
+        button(left, y + 24, 96, "Вставить текст", this::paste);
+        button(left + 102, y + 24, 96, "Тапы: тайминг", this::sync);
+        button(left + 204, y + 24, 96, "Назад", this::onClose);
+    }
+
+    /** Берёт текст из буфера обмена и кладёт рядом с выбранной песней. */
+    private void paste() {
+        File song = ModuleManager.MUSIC.currentFile();
+        String text = minecraft.keyboardHandler.getClipboard();
+        if (song == null) {
+            status = "Сначала выбери песню";
+        } else if (text.trim().isEmpty()) {
+            status = "Буфер пустой: скопируй текст";
+        } else {
+            try {
+                Files.write(MusicPlayerModule.lyricsFile(song, ".txt").toPath(), text.getBytes(StandardCharsets.UTF_8));
+                status = "Текст сохранён, теперь жми Тапы";
+            } catch (IOException e) {
+                status = "Не получилось сохранить";
+            }
+        }
+    }
+
+    private void sync() {
+        File song = ModuleManager.MUSIC.currentFile();
+        if (song == null) {
+            status = "Сначала выбери песню";
+            return;
+        }
+        File text = MusicPlayerModule.lyricsFile(song, ".txt");
+        if (!text.isFile()) {
+            status = "Сначала нажми Вставить текст";
+            return;
+        }
+        minecraft.setScreen(new TapScreen(this, song, text));
     }
 
     private static String onOff(boolean value) {
@@ -77,7 +115,8 @@ public class PlayerScreen extends Screen {
     public void render(MatrixStack ms, int mouseX, int mouseY, float partial) {
         renderBackground(ms);
         drawCenteredString(ms, font, ModuleManager.MUSIC.tracks().isEmpty()
-                ? "Положи песни в config/myclient/music или в Download" : "Музыка", width / 2, 12, 0xFFFFFF);
+                ? "Положи песни в config/myclient/music или в Download"
+                : status.isEmpty() ? "Музыка" : status, width / 2, 12, 0xFFFFFF);
         super.render(ms, mouseX, mouseY, partial);
     }
 

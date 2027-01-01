@@ -46,7 +46,7 @@ public class Studio {
 
     /** Один тап: всё оформление как на видео. */
     static void videoStyle() {
-        for (String m : new String[]{"SwirlHit", "SwirlKill", "SoulHeaven", "PillHotbar", "PillInfo", "Lyrics3D", "Watermark",
+        for (String m : new String[]{"KnifeSpin", "SwirlHit", "SwirlKill", "SoulHeaven", "PillHotbar", "PillInfo", "Lyrics3D", "Watermark",
                 "Vignette", "TargetHUD", "BlockOverlay"}) {
             if (!Client.on(m)) Client.toggle(m);
         }

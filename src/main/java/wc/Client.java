@@ -25,7 +25,7 @@ public class Client {
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "NoHurtCam", "SmoothZoom", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
                     "TargetArrow", "Comet", "HotbarGlow", "DayCycle", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
-                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "SwirlHit", "SwirlKill", "Lyrics3D"},
+                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "KnifeSpin", "SwirlHit", "SwirlKill", "Lyrics3D"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP",
                     "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive", "Buddy", "BuddyVoice", "VideoStyle", "TextureEditor", "SkyStudio", "MusicPlayer", "FreeCam"},
@@ -67,7 +67,7 @@ public class Client {
     private static final List<String> COLORED = Arrays.asList("Watermark", "Info", "Compass", "FpsGraph", "HeldItem", "BlockCounter", "Combo",
             "HitDistance", "Stopwatch", "DeathCoords", "Circle", "PulseRings", "Breadcrumbs", "Ghosts", "TargetEffect", "HitWave", "KillWave",
             "KillBeam", "KillLightning", "BlockOverlay", "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "AccentGlow",
-            "Helix", "Hitmarker", "ScreenSnow", "JumpCircle", "Nametags");
+            "Helix", "Hitmarker", "ScreenSnow", "JumpCircle", "Nametags", "KnifeSpin");
     private static final List<String> SIZED = Arrays.asList("Circle", "PulseRings", "Ghosts", "HitWave", "KillWave", "KillBeam",
             "DotCrosshair", "CircleCrosshair", "Crosshair", "DamageNumbers", "Helix", "Hitmarker", "Cinematic", "JumpCircle", "Nametags");
 
@@ -88,7 +88,7 @@ public class Client {
         boolean c = cosmetic(m), a = AMBIENT.contains(m);
         if (c || a || COLORED.contains(m)) l.add("color");
         if (c || a || SIZED.contains(m)) l.add("size");
-        if (a || m.endsWith("Wings") || Arrays.asList("PulseRings", "Ghosts", "TargetEffect", "Helix", "JumpCircle").contains(m)) l.add("speed");
+        if (a || m.endsWith("Wings") || Arrays.asList("PulseRings", "Ghosts", "TargetEffect", "Helix", "JumpCircle", "KnifeSpin").contains(m)) l.add("speed");
         if (a || m.equals("Breadcrumbs") || VANILLA.contains(m)) l.add("count");
         if (m.equals("BlockOverlay") || m.equals("AccentGlow") || m.equals("MotionBlur")) l.add("alpha");
         if (m.equals("CullMobs")) l.add("distance");
@@ -253,6 +253,7 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new FreeCam());
         MinecraftForge.EVENT_BUS.register(new Studio());
         MinecraftForge.EVENT_BUS.register(new Pills());
+        MinecraftForge.EVENT_BUS.register(new Knife());
         Buddy buddy = new Buddy();
         MinecraftForge.EVENT_BUS.register(buddy);
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(buddy);

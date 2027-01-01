@@ -6,7 +6,8 @@ public class Marks {
         int style = Client.choice(8);
         int[] t = WaterGui.THEMES[Client.choice(7)];
         int a = 0xFF000000 | Client.color("Watermark", t[0]), b = Client.get("Watermark", "color") == 0 ? t[1] : a;
-        String name = "WaterClient";
+        String song = Music.line();
+        String name = song == null ? "WaterClient" : song.length() > 34 ? song.substring(0, 33) + "..." : song;
         float nw = Gfx.width(name, 10, true), pw = Gfx.width(ping, 9, true);
         float w = 28 + nw + 10 + 13 + pw + 10, x = (screenWidth - w) / 2;
         int textColor = 0xFFFFFFFF;
@@ -51,6 +52,8 @@ public class Marks {
         Gfx.rect(x + 4, y + 3, 16, 16, 8, style == 2 ? 0x50FFFFFF : a);
         String icon = style == 8 ? "27" : "W";
         Gfx.text(icon, x + 12 - Gfx.width(icon, 9, true) / 2, y + 4.5f, 9, textColor, true);
+        // подсветка бежит по строке песни
+        if (song != null) Gfx.rect(x + 23, y + 4, (nw + 4) * Music.progress(), 14, 5, a & 0x00FFFFFF | 0x80000000);
         Gfx.text(name, x + 25, y + 4, 10, textColor, true);
         float px = x + 25 + nw + 12;
         for (int i = 0; i < 3; i++) Gfx.rect(px + i * 3, y + 13 - i * 2.5, 2, 3 + i * 2.5, 0.5, 0xFF6EE7B7);

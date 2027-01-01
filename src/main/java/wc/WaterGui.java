@@ -18,14 +18,14 @@ import java.util.*;
 public class WaterGui extends GuiScreen {
     private static final String[] CATEGORIES = {"Combat", "Movement", "Render", "Visuals", "Cosmetics", "World", "Utility", "Configs"};
     private static final String[] COMBAT = {"TargetHUD", "HitEffect", "HitWave", "KillWave", "HitSound", "KillSound", "KillLightning", "KillBeam",
-            "TargetEffect", "Ghosts", "Hitmarker", "Combo", "HitDistance", "Crosshair", "DotCrosshair", "CircleCrosshair",
+            "TargetEffect", "Ghosts", "Hitmarker", "Combo", "HitDistance", "Crosshair", "DotCrosshair", "CircleCrosshair", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "SwirlHit", "SwirlKill", "Lyrics3D", "PillHotbar", "PillInfo", "MyMascot",
             "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"};
     private static final String[] MOVEMENT = {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "SmoothZoom"};
     private static final String[] VISUALS = {"ChinaHat", "JumpCircle", "BlockOverlay", "DamageNumbers", "MotionBlur", "Breadcrumbs", "Nametags",
             "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
             "TargetArrow", "Comet", "HotbarGlow",
             "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders"};
-    private static final String[] PLAYER = {"Buddy", "BuddyVoice", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
+    private static final String[] PLAYER = {"VideoStyle", "TextureEditor", "SkyStudio", "MusicPlayer", "FreeCam", "Buddy", "BuddyVoice", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
             "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats",
             "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam",
             "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"};

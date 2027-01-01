@@ -25,10 +25,10 @@ public class Client {
             {"FullBright", "Crosshair", "NoFire", "NoFog", "Trail", "JumpCircle", "HitEffect", "TargetEffect", "HitWave", "KillWave", "Prediction", "NoBob", "NoHurtCam", "SmoothZoom", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
                     "TargetArrow", "Comet", "HotbarGlow", "DayCycle", "MotionBlur", "Nametags",
                     "BlockOverlay", "DamageNumbers", "HitSound", "KillSound", "KillLightning", "KillBeam", "Ghosts", "Circle", "PulseRings",
-                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"},
+                    "Breadcrumbs", "DotCrosshair", "CircleCrosshair", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "Hitmarker", "Helix", "ScreenSnow", "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "SwirlHit", "SwirlKill", "Lyrics3D", "PillHotbar", "PillInfo", "MyMascot"},
             {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers"},
             {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP",
-                    "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive", "Buddy", "BuddyVoice"},
+                    "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive", "Buddy", "BuddyVoice", "VideoStyle", "TextureEditor", "SkyStudio", "MusicPlayer", "FreeCam"},
             {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"},
             {"AngelWings", "DemonWings", "AuroraWings", "Halo", "ChinaHat", "Horns", "Tail", "Cape", "Aura", "Hearts", "Notes", "Flames", "Souls", "Portal", "Enchant", "Snow"},
             {"ButterflyWings", "FlameWings", "CrystalWings", "FairyWings", "NeonWings", "RainbowCape", "FireCape", "GalaxyCape", "IceCape",
@@ -47,7 +47,8 @@ public class Client {
             {"Без обоев", "Снегопад", "Звёзды", "Волны", "Сияние обои"},
             {"Без девочки", "Юки", "Хана", "Сора", "Ноэль"},
             {"Цвет: аква", "Цвет: роза", "Цвет: фиолет", "Цвет: огонь", "Цвет: изумруд", "Цвет: радуга"},
-            {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность"},
+            {"Небо: обычное", "Сакура", "Комета", "Сияние", "Лето", "Зимнее утро", "Туманность",
+                    "Рассвет", "Космос", "Кровавый закат", "Полярное", "Фиолетовое", "Пастель", "Пожар", "Глубокое синее", "Пасмурное", "Утреннее", "Матрица", "Аметист", "Снежное", "Море", "Конфета", "Кровавая луна", "Персик", "Дым", "своё"},
             {"GUI: Water", "GUI: боковая", "GUI: колонки", "GUI: окно", "GUI: Water широкий", "GUI: Water крупный", "GUI: Water стекло"},
             {"Тема: Obsidian Water", "Тема: Ocean", "Тема: Sunset", "Тема: Dark", "Тема: Light",
                     "Тема: TG Night", "Тема: TG Day", "Тема: TG Tinted", "Тема: Neon", "Тема: Rose", "Тема: Mint", "Тема: Blood", "Тема: New Year", "Тема: Снежная"},
@@ -174,6 +175,15 @@ public class Client {
     }
 
     public static void toggle(String name) {
+        // это не переключатели, а кнопки, открывающие окно
+        if (Studio.SCREENS.contains(name)) {
+            Studio.open = name;
+            return;
+        }
+        if (name.equals("FreeCam") && !on(name) && !FreeCam.allowed()) {
+            Extra.note("FreeCam работает только в своём мире!", false);
+            return;
+        }
         if (Gifts.locked(name)) {
             Extra.note(WaterGui.label(name) + " лежит в подарке и пока", false);
             return;
@@ -206,6 +216,7 @@ public class Client {
     public void preInit(FMLPreInitializationEvent event) {
         config = new Configuration(event.getSuggestedConfigurationFile());
         config.load();
+        config.get("modules", "FreeCam", false).set(false);
         if (!config.hasKey("gifts", "buddy")) {
             config.get("modules", "Buddy", false).set(true);
             setGift("buddy", 1);
@@ -237,6 +248,11 @@ public class Client {
         MinecraftForge.EVENT_BUS.register(new Gifts());
         MinecraftForge.EVENT_BUS.register(new Festive());
         MinecraftForge.EVENT_BUS.register(new HitFx());
+        MinecraftForge.EVENT_BUS.register(new SoulFx());
+        MinecraftForge.EVENT_BUS.register(new Music());
+        MinecraftForge.EVENT_BUS.register(new FreeCam());
+        MinecraftForge.EVENT_BUS.register(new Studio());
+        MinecraftForge.EVENT_BUS.register(new Pills());
         Buddy buddy = new Buddy();
         MinecraftForge.EVENT_BUS.register(buddy);
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(buddy);

@@ -3,7 +3,7 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -14,7 +14,9 @@ jobs:
         with:
           gradle-version: 7.5.1
           cache-disabled: true
-      - run: gradle build --no-daemon --refresh-dependencies --stacktrace || (sleep 30 && gradle build --no-daemon --refresh-dependencies --stacktrace)
+      - name: Download MP3 decoder
+        run: mkdir -p libs && curl -sSfL --retry 3 -o libs/jlayer-1.0.1.jar https://repo.maven.apache.org/maven2/javazoom/jlayer/1.0.1/jlayer-1.0.1.jar
+      - run: gradle build --no-daemon --stacktrace || (sleep 30 && gradle build --no-daemon --stacktrace)
       - uses: actions/upload-artifact@v4
         with:
           name: waterclient-v2

@@ -80,8 +80,8 @@ public class World3D {
             }
             for (int i = 1; i < TRAIL.size() && Module.TRAIL.on(); i++) {
                 double[] a = TRAIL.get(i - 1), b = TRAIL.get(i);
-                int ca = Draw3D.argb(Draw3D.color(Module.TRAIL_COLOR, i * 0.02f), 1 - (now - a[3]) / 700f);
-                int cb = Draw3D.argb(Draw3D.color(Module.TRAIL_COLOR, i * 0.02f), 1 - (now - b[3]) / 700f);
+                int ca = Draw3D.argb(Draw3D.color(Module.TRAIL_COLOR, i * 0.02f), (float) (1 - (now - a[3]) / 700f));
+                int cb = Draw3D.argb(Draw3D.color(Module.TRAIL_COLOR, i * 0.02f), (float) (1 - (now - b[3]) / 700f));
                 Draw3D.quad(new double[]{a[0], a[1] + 0.1, a[2]}, new double[]{b[0], b[1] + 0.1, b[2]},
                         new double[]{b[0], b[1] + 0.9, b[2]}, new double[]{a[0], a[1] + 0.9, a[2]},
                         ca, cb, Draw3D.argb(cb, 0), Draw3D.argb(ca, 0));

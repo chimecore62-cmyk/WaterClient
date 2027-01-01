@@ -19,9 +19,12 @@ jobs:
       # сервер Forge иногда отдаёт не всё: скачанное остаётся, повторяем за недостающим
       - name: Build with retries
         run: |
-          for i in 1 2 3 4 5 6 7 8; do
+          for i in 1 2 3 4 5 6; do
             echo "=== attempt $i ==="
-            gradle build --no-daemon --stacktrace --refresh-dependencies && exit 0
+            gradle build --no-daemon --stacktrace 2>&1 | tee build.log
+            [ "${PIPESTATUS[0]}" = 0 ] && exit 0
+            # повторяем только если не скачались библиотеки, ошибки кода сразу показываем
+            grep -q -E "Could not (find|resolve|GET|download)" build.log || exit 1
             sleep 30
           done
           exit 1

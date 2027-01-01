@@ -195,6 +195,8 @@ public class Module {
     static final Module STAMP = new Module(MISC, "Chat Time", "◎", false, "Время у сообщений в чате", "Timestamps in chat");
     static final Module UI_SOUND = new Module(MISC, "Menu Sounds", "♪", true, "Щелчки в меню клиента", "Client menu clicks");
 
+    static final Module MAIN_MENU = new Module(MISC, "Main Menu", "■", true, "Своё главное меню", "Custom main menu");
+
     // ---------- утилиты ----------
     static final Module DEATH_POINT = new Module(UTILS, "Death Point", "×", true, "Где умер и сколько идти", "Where you died and how far");
     static final Module DURABILITY = new Module(UTILS, "Durability Warning", "♜", true, "Предупредить, что вещь ломается", "Warn before item breaks");

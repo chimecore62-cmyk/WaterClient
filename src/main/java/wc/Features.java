@@ -53,7 +53,7 @@ public class Features {
         abstract void write(GameSettings o, Object value);
 
         void tick(GameSettings o) {
-            // прежнее значение держим в настройках клиента, чтобы не потерять при перезаходе
+            // пока функция включена, держим своё значение; прежнее помним до выключения
             if (module.on()) {
                 if (saved == null) saved = read(o);
                 write(o, wanted());

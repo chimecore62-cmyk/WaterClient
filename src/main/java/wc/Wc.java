@@ -44,6 +44,18 @@ public class Wc {
         while (MENU.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu(null));
     }
 
+    @SubscribeEvent
+    public void onOpen(net.minecraftforge.client.event.GuiOpenEvent e) {
+        if (!(e.getGui() instanceof MainMenuScreen) || !Module.MAIN_MENU.on()) return;
+        try {
+            // если шрифт на устройстве не создаётся, остаётся обычное меню
+            Gfx.width("W", 10, true);
+            e.setGui(new MainScreen());
+        } catch (Throwable t) {
+            t.printStackTrace();
+        }
+    }
+
     // на телефоне удобнее кнопкой, чем клавишей
     @SubscribeEvent
     public void onScreen(GuiScreenEvent.InitGuiEvent.Post e) {

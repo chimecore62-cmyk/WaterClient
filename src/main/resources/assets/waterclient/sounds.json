@@ -1,0 +1,848 @@
+{
+ "bro.greet0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/greet0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.greet1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/greet1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.greet2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/greet2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle3": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle3",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle4": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle4",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle5": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle5",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle6": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle6",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle7": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle7",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle8": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle8",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle9": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle9",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle10": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle10",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle11": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle11",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle12": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle12",
+    "stream": false
+   }
+  ]
+ },
+ "bro.idle13": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/idle13",
+    "stream": false
+   }
+  ]
+ },
+ "bro.night0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/night0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.night1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/night1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.night2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/night2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.rain0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/rain0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.rain1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/rain1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.water0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/water0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.deep0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/deep0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.high0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/high0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.sword0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/sword0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.pick0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/pick0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.kill0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/kill0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.kill1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/kill1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.kill2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/kill2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.kill3": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/kill3",
+    "stream": false
+   }
+  ]
+ },
+ "bro.lowhp0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/lowhp0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.death0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/death0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.help0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/help0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.wood_go0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/wood_go0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.stone_go0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/stone_go0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.dirt_go0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/dirt_go0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.sand_go0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/sand_go0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.task_done0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/task_done0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.task_none0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/task_none0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.task_full0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/task_full0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.task_stop0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/task_stop0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.task_server0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/task_server0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.guide0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/guide0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.guard_on0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/guard_on0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.guard_off0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/guard_off0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.guard_server0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/guard_server0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.food0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/food0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.food_wait0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/food_wait0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.food_server0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/food_server0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.home_set0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/home_set0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.home_go0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/home_go0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.home_none0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/home_none0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.hi0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/hi0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.hi1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/hi1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.hi2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/hi2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.howru0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/howru0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.good0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/good0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.sad0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/sad0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.bored0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/bored0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.ny0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/ny0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.thanks0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/thanks0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.love0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/love0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.joke0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/joke0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.joke1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/joke1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.joke2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/joke2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.joke3": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/joke3",
+    "stream": false
+   }
+  ]
+ },
+ "bro.joke4": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/joke4",
+    "stream": false
+   }
+  ]
+ },
+ "bro.riddle00": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/riddle00",
+    "stream": false
+   }
+  ]
+ },
+ "bro.riddle10": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/riddle10",
+    "stream": false
+   }
+  ]
+ },
+ "bro.riddle20": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/riddle20",
+    "stream": false
+   }
+  ]
+ },
+ "bro.riddle30": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/riddle30",
+    "stream": false
+   }
+  ]
+ },
+ "bro.right0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/right0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.answer00": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/answer00",
+    "stream": false
+   }
+  ]
+ },
+ "bro.answer10": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/answer10",
+    "stream": false
+   }
+  ]
+ },
+ "bro.answer20": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/answer20",
+    "stream": false
+   }
+  ]
+ },
+ "bro.answer30": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/answer30",
+    "stream": false
+   }
+  ]
+ },
+ "bro.rps_draw0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/rps_draw0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.rps_win0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/rps_win0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.rps_lose0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/rps_lose0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.num_start0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/num_start0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.num_more0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/num_more0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.num_less0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/num_less0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.num_win0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/num_win0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.dice0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/dice0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.dance0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/dance0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.stay0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/stay0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.follow0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/follow0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.cookie0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/cookie0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.unknown0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/unknown0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.unknown1": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/unknown1",
+    "stream": false
+   }
+  ]
+ },
+ "bro.unknown2": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/unknown2",
+    "stream": false
+   }
+  ]
+ },
+ "bro.quiet0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/quiet0",
+    "stream": false
+   }
+  ]
+ },
+ "bro.loud0": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "bro/loud0",
+    "stream": false
+   }
+  ]
+ }
+}

@@ -25,7 +25,7 @@ public class WaterGui extends GuiScreen {
             "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
             "TargetArrow", "Comet", "HotbarGlow",
             "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders"};
-    private static final String[] PLAYER = {"Buddy", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
+    private static final String[] PLAYER = {"Buddy", "BuddyVoice", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
             "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats",
             "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam",
             "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"};

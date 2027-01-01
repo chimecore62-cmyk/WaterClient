@@ -1,7 +1,11 @@
 package wc;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockLog;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
@@ -9,51 +13,100 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemPickaxe;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.BlockPos;
-import net.minecraft.util.ChatComponentText;
+import net.minecraft.item.ItemSword;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.*;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-import java.util.Random;
-import java.util.UUID;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.*;
 
-/** Друг-напарник: ходит рядом, болтает и играет в мини-игры. Виден только тебе. */
+/** Друг-напарник: ходит рядом, разговаривает голосом, играет и помогает. */
 public class Buddy extends CommandBase {
-    private static final String[] IDLE = {"Куда пойдём?", "Построим что-нибудь? Я за дом с гирляндой", "Напиши /bro шутка, у меня есть одна",
-            "Сыграем? /bro камень, ножницы или бумага", "Я бы сейчас съел мандарин", "Смотри под ноги, лава не шутит",
-            "Может найдём алмазы?", "/bro угадай - я загадаю число"};
-    private static final String[] JOKES = {"Крипер зашёл в гости. Дома больше нет",
-            "Почему скелет не пошёл на праздник? Ему было не с кем: ни души, ни тела",
-            "Я копал вниз всего один раз. Больше не копаю", "Эндермен обиделся: на него даже не посмотрели... и слава богу",
-            "Житель посмотрел на мой изумруд и сказал: хрм"};
-    private static final String[][] RIDDLES = {{"Зимой и летом одним цветом?", "ёлка"}, {"Что можно приготовить, но нельзя съесть?", "уроки"},
-            {"Чем больше из неё берёшь, тем больше она становится?", "яма"}, {"Без рук, без ног, а ворота открывает?", "ветер"}};
+    private static final ResourceLocation SKIN = new ResourceLocation("waterclient", "bro.png");
+
+    private static class Body extends EntityOtherPlayerMP {
+        Body(net.minecraft.world.World world) {
+            super(world, new GameProfile(UUID.nameUUIDFromBytes("waterbro".getBytes()), "Бро"));
+            getDataWatcher().updateObject(10, (byte) 0x7F);
+        }
+
+        @Override
+        public ResourceLocation getLocationSkin() {
+            return SKIN;
+        }
+
+        @Override
+        public String getSkinType() {
+            return "default";
+        }
+    }
 
     private final Minecraft mc = Minecraft.getMinecraft();
     private final Random random = new Random();
-    private EntityOtherPlayerMP body;
-    private String bubble = "", answer;
-    private long bubbleUntil, nextIdle;
-    private int secret, tries, wave, jump, dance, greet = -1;
-    private boolean stay, lowSaid, wasDead, night;
+    private final Map<String, List<String>> lines = new HashMap<String, List<String>>();
+    private Body body;
+    private String bubble = "";
+    private long bubbleUntil, nextIdle, nextFood, victimTime, voiceUntil;
+    private int secret, tries, wave, jump, dance, greet = -1, riddle = -1;
+    private boolean stay, lowSaid, wasDead, night, rain, swimming, deep, high, guard;
+    private String held = "";
     private EntityLivingBase victim;
-    private long victimTime;
+    // задание: что добываем, сколько осталось и какой блок сейчас
+    private String task;
+    private int left, mining;
+    private BlockPos block, guide;
 
-    private void say(String text) {
-        if (mc.thePlayer == null) return;
-        bubble = text;
-        bubbleUntil = System.currentTimeMillis() + 5000;
-        mc.thePlayer.addChatMessage(new ChatComponentText("\u00a7a<Бро>\u00a7r " + text));
-        nextIdle = System.currentTimeMillis() + 90000 + random.nextInt(90000);
+    public Buddy() {
+        try {
+            BufferedReader in = new BufferedReader(new InputStreamReader(
+                    Buddy.class.getResourceAsStream("/assets/waterclient/lines.txt"), "UTF-8"));
+            for (String s; (s = in.readLine()) != null; ) {
+                int bar = s.indexOf('|');
+                if (bar < 0) continue;
+                String key = s.substring(0, bar);
+                if (!lines.containsKey(key)) lines.put(key, new ArrayList<String>());
+                lines.get(key).add(s.substring(bar + 1));
+            }
+            in.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
-    private String pick(String... s) {
-        return s[random.nextInt(s.length)];
+    private void say(String key) {
+        say(key, "");
+    }
+
+    /** Случайная фраза из набора: пузырь над головой, чат и голос. */
+    private void say(String key, String extra) {
+        List<String> list = lines.get(key);
+        if (mc.thePlayer == null || list == null) return;
+        int i = random.nextInt(list.size());
+        String text = list.get(i) + extra;
+        long now = System.currentTimeMillis();
+        bubble = text;
+        bubbleUntil = now + 2500 + text.length() * 60;
+        mc.thePlayer.addChatMessage(new ChatComponentText("\u00a7a<Бро>\u00a7r " + text));
+        nextIdle = now + 35000 + random.nextInt(40000);
+        if (Client.on("BuddyVoice")) {
+            voiceUntil = now + 2500;
+            mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("waterclient", "bro." + key + i), 1f));
+        }
     }
 
     @Override
@@ -76,81 +129,300 @@ public class Buddy extends CommandBase {
         return true;
     }
 
+    private static boolean has(String text, String... words) {
+        for (String w : words) if (text.contains(w)) return true;
+        return false;
+    }
+
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
         if (!Client.on("Buddy")) Client.toggle("Buddy");
-        String t = join(args).toLowerCase().trim();
+        StringBuilder b = new StringBuilder();
+        for (String s : args) b.append(s).append(' ');
+        String t = b.toString().toLowerCase().trim().replace('ё', 'е');
         wave = 20;
+        String[] riddleWords = {"елк", "урок", "ям", "ветер"};
         if (t.isEmpty() || t.equals("помощь")) {
-            say("Пиши: /bro привет, шутка, загадка, угадай, камень, кубик, танцуй, стой, за мной, печенье");
+            say("help");
         } else if (secret > 0 && t.matches("\\d{1,3}")) {
             int n = Integer.parseInt(t);
             tries++;
             if (n == secret) {
-                say("Угадал за " + tries + "! Красавчик");
+                say("num_win", " Попыток: " + tries);
                 secret = 0;
                 jump = 30;
             } else {
-                say(n < secret ? "Больше" : "Меньше");
+                say(n < secret ? "num_more" : "num_less");
             }
-        } else if (answer != null && t.replace('е', 'ё').contains(answer.replace('е', 'ё'))) {
-            say("Верно! Ты умный");
-            answer = null;
+        } else if (riddle >= 0 && t.contains(riddleWords[riddle])) {
+            say("right");
+            riddle = -1;
             jump = 30;
-        } else if (answer != null && t.equals("сдаюсь")) {
-            say("Это " + answer);
-            answer = null;
-        } else if (t.startsWith("камень") || t.startsWith("ножницы") || t.startsWith("бумага")) {
+        } else if (riddle >= 0 && t.contains("сдаюсь")) {
+            say("answer" + riddle);
+            riddle = -1;
+        } else if (has(t, "хватит", "брось", "отмена")) {
+            task = null;
+            guide = null;
+            say("task_stop");
+        } else if (has(t, "дерев", "дров", "бревн")) {
+            start("wood");
+        } else if (has(t, "добудь кам", "принеси кам", "накопай кам", "камня", "булыжник")) {
+            start("stone");
+        } else if (has(t, "земл")) {
+            start("dirt");
+        } else if (has(t, "песок", "песка")) {
+            start("sand");
+        } else if (has(t, "защит", "охран")) {
+            if (mc.getIntegratedServer() == null) {
+                say("guard_server");
+            } else {
+                guard = !guard;
+                say(guard ? "guard_on" : "guard_off");
+            }
+        } else if (has(t, "еды", "поесть", "хлеб", "голод")) {
+            food();
+        } else if (has(t, "это дом", "запомни дом")) {
+            Client.setGift("home.x", (int) Math.floor(mc.thePlayer.posX));
+            Client.setGift("home.z", (int) Math.floor(mc.thePlayer.posZ));
+            Client.setGift("home.y", (int) Math.floor(mc.thePlayer.posY));
+            Client.setGift("home.set", 1);
+            Client.save();
+            say("home_set");
+        } else if (has(t, "домой", "где дом")) {
+            if (Client.gift("home.set", 0) == 0) {
+                say("home_none");
+            } else {
+                guide = new BlockPos(Client.gift("home.x", 0), Client.gift("home.y", 0), Client.gift("home.z", 0));
+                stay = false;
+                say("home_go", " " + where(guide));
+            }
+        } else if (has(t, "камень", "ножницы", "бумага")) {
             String[] all = {"камень", "ножницы", "бумага"};
-            int me = random.nextInt(3), you = t.startsWith("камень") ? 0 : t.startsWith("ножницы") ? 1 : 2;
+            int me = random.nextInt(3), you = t.contains("камень") ? 0 : t.contains("ножницы") ? 1 : 2;
             int result = (me - you + 3) % 3;
-            say("У меня " + all[me] + ". " + (result == 0 ? "Ничья!" : result == 1 ? "Ты выиграл!" : "Я выиграл!"));
+            say(result == 0 ? "rps_draw" : result == 1 ? "rps_win" : "rps_lose", " У меня " + all[me] + ".");
             if (result == 2) jump = 30;
         } else if (t.startsWith("угадай")) {
             secret = 1 + random.nextInt(100);
             tries = 0;
-            say("Загадал число от 1 до 100. Пиши /bro 50");
+            say("num_start", " Пиши /bro 50");
         } else if (t.startsWith("загадк")) {
-            String[] r = RIDDLES[random.nextInt(RIDDLES.length)];
-            answer = r[1];
-            say(r[0] + " (/bro ответ или /bro сдаюсь)");
+            riddle = random.nextInt(4);
+            say("riddle" + riddle);
         } else if (t.startsWith("шутк")) {
-            say(pick(JOKES));
+            say("joke");
         } else if (t.startsWith("кубик")) {
-            say("Выпало " + (1 + random.nextInt(6)));
+            say("dice", " Выпало " + (1 + random.nextInt(6)));
         } else if (t.startsWith("танц")) {
             dance = 100;
-            say("Смотри, как умею!");
+            say("dance");
         } else if (t.startsWith("стой") || t.startsWith("жди")) {
             stay = true;
-            say("Стою тут");
-        } else if (t.startsWith("за мной") || t.startsWith("идём") || t.startsWith("пошли")) {
+            say("stay");
+        } else if (has(t, "за мной", "идем", "пошли")) {
             stay = false;
-            say("Иду!");
-        } else if (t.startsWith("печень")) {
+            guide = null;
+            say("follow");
+        } else if (has(t, "печень")) {
             if (body != null) body.setCurrentItemOrArmor(0, new ItemStack(Items.cookie));
-            say("О, печенька! Спасибо");
-        } else if (t.contains("скучн") || t.contains("одиноко") || t.contains("грустн")) {
-            say("Давай поиграем: /bro угадай. И напиши кому-нибудь из своих «с Новым годом», вдруг тоже не спят");
-        } else if (t.contains("привет") || t.contains("здаров") || t.contains("салам")) {
+            say("cookie");
+        } else if (has(t, "тише", "молчи")) {
+            say("quiet");
+            Client.setGift("bro.quiet", 1);
+        } else if (has(t, "болтай", "говори")) {
+            Client.setGift("bro.quiet", 0);
+            say("loud");
+        } else if (has(t, "скучн", "одинок", "грустн")) {
+            say(random.nextBoolean() ? "sad" : "bored");
+        } else if (has(t, "привет", "здаров", "салам")) {
             jump = 20;
-            say(pick("Салам!", "Привет, бро!", "О, привет! Как дела?"));
-        } else if (t.contains("как дела") || t.contains("как ты")) {
-            say("Норм, гуляю с тобой. А у тебя как?");
-        } else if (t.contains("новым годом") || t.contains("с нг")) {
+            say("hi");
+        } else if (has(t, "как дела", "как ты")) {
+            say("howru");
+        } else if (has(t, "хорошо", "норм", "отлично")) {
+            say("good");
+        } else if (has(t, "спасибо")) {
+            say("thanks");
+        } else if (has(t, "люблю", "крутой", "милый")) {
+            jump = 20;
+            say("love");
+        } else if (has(t, "новым годом", "с нг")) {
             jump = 40;
             Gifts.salute();
             Gifts.salute();
-            say("С Новым 2027 годом!");
+            say("ny");
         } else {
-            say(pick("Понял тебя", "Ага, расскажи ещё", "Интересно! А дальше?", "Я простой бро из мода, не всё понимаю. /bro помощь"));
+            say("unknown");
         }
     }
 
-    private static String join(String[] a) {
-        StringBuilder b = new StringBuilder();
-        for (String s : a) b.append(s).append(' ');
-        return b.toString();
+    private void food() {
+        final MinecraftServer server = mc.getIntegratedServer();
+        if (server == null) {
+            say("food_server");
+        } else if (System.currentTimeMillis() < nextFood) {
+            say("food_wait");
+        } else {
+            nextFood = System.currentTimeMillis() + 600000;
+            final UUID id = mc.thePlayer.getUniqueID();
+            server.addScheduledTask(new Runnable() {
+                public void run() {
+                    EntityPlayerMP p = server.getConfigurationManager().getPlayerByUUID(id);
+                    if (p != null) p.inventory.addItemStackToInventory(new ItemStack(Items.bread, 3));
+                }
+            });
+            say("food");
+        }
+    }
+
+    private void start(String what) {
+        stay = false;
+        task = what;
+        left = 12;
+        mining = 0;
+        block = find(what);
+        if (block == null) {
+            task = null;
+            say("task_none");
+        } else if (mc.getIntegratedServer() == null) {
+            // на сервере только показываем дорогу, сам не копает
+            task = null;
+            guide = block;
+            say("task_server", " " + where(block));
+        } else {
+            say(what + "_go");
+        }
+    }
+
+    private String where(BlockPos p) {
+        double dx = p.getX() + 0.5 - mc.thePlayer.posX, dz = p.getZ() + 0.5 - mc.thePlayer.posZ;
+        float angle = MathHelper.wrapAngleTo180_float((float) Math.toDegrees(Math.atan2(-dx, dz)) - mc.thePlayer.rotationYaw);
+        String side = Math.abs(angle) < 45 ? "впереди" : Math.abs(angle) > 135 ? "сзади" : angle > 0 ? "справа" : "слева";
+        return "(" + (int) Math.sqrt(dx * dx + dz * dz) + " блоков " + side + ")";
+    }
+
+    private boolean open(BlockPos p) {
+        for (EnumFacing f : EnumFacing.values()) {
+            Block n = mc.theWorld.getBlockState(p.offset(f)).getBlock();
+            if (!n.isOpaqueCube()) return true;
+        }
+        return false;
+    }
+
+    /** Ствол настоящего дерева: над ним есть листва. Постройки из брёвен не трогаем. */
+    private boolean tree(BlockPos p) {
+        BlockPos top = p;
+        for (int i = 0; i < 12 && mc.theWorld.getBlockState(top.up()).getBlock() instanceof BlockLog; i++) top = top.up();
+        return mc.theWorld.getBlockState(top.up()).getBlock().getMaterial() == net.minecraft.block.material.Material.leaves;
+    }
+
+    private boolean wanted(String what, BlockPos p) {
+        Block b = mc.theWorld.getBlockState(p).getBlock();
+        if (what.equals("wood")) return b instanceof BlockLog && tree(p);
+        if (what.equals("stone")) return b == Blocks.stone && open(p);
+        if (what.equals("dirt")) return (b == Blocks.dirt || b == Blocks.grass) && open(p);
+        return b == Blocks.sand && open(p);
+    }
+
+    /** Ближайший открытый блок. Внутрь породы не заглядываем. */
+    private BlockPos find(String what) {
+        BlockPos me = new BlockPos(mc.thePlayer), best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int x = -20; x <= 20; x++) {
+            for (int z = -20; z <= 20; z++) {
+                for (int y = -3; y <= 7; y++) {
+                    BlockPos p = me.add(x, y, z);
+                    double d = x * x + z * z + y * y * 3;
+                    // не копаем прямо под ногами игрока
+                    if (d >= bestDistance || (Math.abs(x) <= 1 && Math.abs(z) <= 1 && y < 0) || !wanted(what, p)) continue;
+                    best = p;
+                    bestDistance = d;
+                }
+            }
+        }
+        return best;
+    }
+
+    private void work() {
+        if (task == null || block == null || body == null) return;
+        double dx = block.getX() + 0.5 - body.posX, dz = block.getZ() + 0.5 - body.posZ;
+        if (dx * dx + dz * dz > 6 && mining < 60) {
+            // если застрял по дороге, копает издалека через пару секунд
+            mining++;
+            if (mining < 60) return;
+        }
+        body.setCurrentItemOrArmor(0, new ItemStack(task.equals("wood") ? Items.iron_axe : task.equals("stone") ? Items.iron_pickaxe : Items.iron_shovel));
+        mining = Math.max(mining, 60) + 1;
+        if (body.ticksExisted % 5 == 0) {
+            IBlockState state = mc.theWorld.getBlockState(block);
+            mc.theWorld.playSound(block.getX(), block.getY(), block.getZ(), state.getBlock().stepSound.getStepSound(), 0.6f, 1f, false);
+        }
+        if (mining < 85) return;
+        mining = 0;
+        final MinecraftServer server = mc.getIntegratedServer();
+        if (server == null) {
+            task = null;
+            return;
+        }
+        if (mc.thePlayer.inventory.getFirstEmptyStack() < 0) {
+            finish("task_full");
+            return;
+        }
+        final BlockPos target = block;
+        final UUID id = mc.thePlayer.getUniqueID();
+        final int dimension = mc.thePlayer.dimension;
+        final Block expected = mc.theWorld.getBlockState(target).getBlock();
+        server.addScheduledTask(new Runnable() {
+            public void run() {
+                WorldServer world = server.worldServerForDimension(dimension);
+                EntityPlayerMP p = server.getConfigurationManager().getPlayerByUUID(id);
+                IBlockState state = world.getBlockState(target);
+                if (p == null || state.getBlock() != expected) return;
+                Item item = expected.getItemDropped(state, world.rand, 0);
+                world.destroyBlock(target, false);
+                if (item != null) {
+                    ItemStack stack = new ItemStack(item, 1, expected.damageDropped(state));
+                    if (!p.inventory.addItemStackToInventory(stack)) p.dropPlayerItemWithRandomChoice(stack, false);
+                }
+            }
+        });
+        if (--left <= 0) {
+            finish("task_done");
+            return;
+        }
+        // мир клиента обновится позже, поэтому сразу убираем блок у себя
+        mc.theWorld.setBlockToAir(target);
+        block = find(task);
+        if (block == null) finish(left < 12 ? "task_done" : "task_none");
+    }
+
+    private void finish(String line) {
+        task = null;
+        block = null;
+        if (body != null) body.setCurrentItemOrArmor(0, null);
+        say(line);
+        jump = 25;
+    }
+
+    private void defend() {
+        final MinecraftServer server = mc.getIntegratedServer();
+        if (!guard || server == null || body.ticksExisted % 12 != 0) return;
+        for (Entity en : mc.theWorld.loadedEntityList) {
+            if (!(en instanceof IMob) || !(en instanceof EntityLivingBase) || !en.isEntityAlive() || en.getDistanceSqToEntity(mc.thePlayer) > 36) continue;
+            final int entity = en.getEntityId(), dimension = mc.thePlayer.dimension;
+            final UUID id = mc.thePlayer.getUniqueID();
+            server.addScheduledTask(new Runnable() {
+                public void run() {
+                    Entity target = server.worldServerForDimension(dimension).getEntityByID(entity);
+                    EntityPlayerMP p = server.getConfigurationManager().getPlayerByUUID(id);
+                    if (target != null && p != null) target.attackEntityFrom(DamageSource.causePlayerDamage(p), 4);
+                }
+            });
+            wave = 8;
+            mc.theWorld.spawnParticle(EnumParticleTypes.CRIT_MAGIC, en.posX, en.posY + 1, en.posZ, 0, 0.2, 0);
+            return;
+        }
     }
 
     @SubscribeEvent
@@ -162,12 +434,14 @@ public class Buddy extends CommandBase {
     }
 
     private void spawn() {
-        body = new EntityOtherPlayerMP(mc.theWorld, new GameProfile(UUID.nameUUIDFromBytes("waterbro".getBytes()), "Бро"));
+        body = new Body(mc.theWorld);
         body.setPosition(mc.thePlayer.posX + 1.5, mc.thePlayer.posY, mc.thePlayer.posZ + 1.5);
         body.prevPosX = body.posX;
         body.prevPosY = body.posY;
         body.prevPosZ = body.posZ;
-        stay = false;
+        stay = guard = false;
+        task = null;
+        guide = block = null;
         greet = 40;
     }
 
@@ -188,7 +462,7 @@ public class Buddy extends CommandBase {
         }
         if (mc.isGamePaused()) return;
         if (body == null || body.worldObj != mc.theWorld) spawn();
-        EntityOtherPlayerMP b = body;
+        Body b = body;
         b.ticksExisted++;
         b.prevPosX = b.lastTickPosX = b.posX;
         b.prevPosY = b.lastTickPosY = b.posY;
@@ -204,20 +478,36 @@ public class Buddy extends CommandBase {
         // место чуть впереди и справа, чтобы его было видно
         double tx = mc.thePlayer.posX - Math.sin(yaw) * 1.6 - Math.cos(yaw) * 1.7;
         double tz = mc.thePlayer.posZ + Math.cos(yaw) * 1.6 - Math.sin(yaw) * 1.7;
+        double stop = 0.7, leash = 144;
+        if (task != null && block != null) {
+            tx = block.getX() + 0.5;
+            tz = block.getZ() + 0.5;
+            stop = 1.6;
+            leash = 1600;
+        } else if (guide != null) {
+            double dx = guide.getX() + 0.5 - mc.thePlayer.posX, dz = guide.getZ() + 0.5 - mc.thePlayer.posZ;
+            double d = Math.sqrt(dx * dx + dz * dz);
+            if (d < 5) {
+                guide = null;
+            } else {
+                tx = mc.thePlayer.posX + dx / d * 5;
+                tz = mc.thePlayer.posZ + dz / d * 5;
+            }
+        }
         double x = b.posX, y = b.posY, z = b.posZ;
-        double far = b.getDistanceSqToEntity(mc.thePlayer);
         if (!stay) {
             double dx = tx - x, dz = tz - z, d = Math.sqrt(dx * dx + dz * dz);
-            if (far > 144) {
-                x = tx;
-                z = tz;
+            if (b.getDistanceSqToEntity(mc.thePlayer) > leash) {
+                x = mc.thePlayer.posX + 1;
+                z = mc.thePlayer.posZ + 1;
                 y = mc.thePlayer.posY;
-            } else if (d > 0.7) {
-                double speed = Math.min(d * 0.2, 0.4);
+            } else if (d > stop) {
+                double speed = Math.min(d * 0.2, 0.35);
                 x += dx / d * speed;
                 z += dz / d * speed;
             }
-            double floor = mc.thePlayer.capabilities.isFlying ? mc.thePlayer.posY : ground(x, Math.max(y, mc.thePlayer.posY) + 0.5, z);
+            double base = task != null && block != null ? y : Math.max(y, mc.thePlayer.posY);
+            double floor = mc.thePlayer.capabilities.isFlying ? mc.thePlayer.posY : ground(x, base + 0.6, z);
             y += (floor - y) * 0.4;
         }
         if (jump > 0) jump--;
@@ -227,18 +517,30 @@ public class Buddy extends CommandBase {
         b.limbSwingAmount += (Math.min((float) moved * 4, 1f) - b.limbSwingAmount) * 0.4f;
         b.limbSwing += b.limbSwingAmount;
 
-        float look = (float) Math.toDegrees(Math.atan2(-(mc.thePlayer.posX - x), mc.thePlayer.posZ - z));
-        float body = moved > 0.03 ? (float) Math.toDegrees(Math.atan2(-(x - b.prevPosX), z - b.prevPosZ)) : look;
-        if (dance > 0) body = b.renderYawOffset + 25;
-        b.renderYawOffset += net.minecraft.util.MathHelper.wrapAngleTo180_float(body - b.renderYawOffset) * (dance > 0 ? 1 : 0.3f);
-        b.rotationYawHead += net.minecraft.util.MathHelper.wrapAngleTo180_float((dance > 0 ? body : look) - b.rotationYawHead) * 0.4f;
+        double lx = task != null && block != null ? block.getX() + 0.5 : mc.thePlayer.posX;
+        double lz = task != null && block != null ? block.getZ() + 0.5 : mc.thePlayer.posZ;
+        float look = (float) Math.toDegrees(Math.atan2(-(lx - x), lz - z));
+        float turn = moved > 0.03 ? (float) Math.toDegrees(Math.atan2(-(x - b.prevPosX), z - b.prevPosZ)) : look;
+        if (dance > 0) turn = b.renderYawOffset + 25;
+        b.renderYawOffset += MathHelper.wrapAngleTo180_float(turn - b.renderYawOffset) * (dance > 0 ? 1 : 0.3f);
+        b.rotationYawHead += MathHelper.wrapAngleTo180_float((dance > 0 ? turn : look) - b.rotationYawHead) * 0.4f;
         b.rotationYaw = b.rotationYawHead;
+        // живые мелочи: наклоняет голову, иногда подпрыгивает и машет
+        b.rotationPitch = (float) (Math.sin(b.ticksExisted / 37.0) * 10);
+        if (moved < 0.02 && random.nextInt(600) == 0) {
+            if (random.nextBoolean()) jump = 12;
+            else wave = 20;
+        }
         b.setSneaking(dance > 0 && dance / 5 % 2 == 0);
         if (wave > 0) wave--;
-        boolean swing = wave > 0 || dance > 0;
+        // пока говорит, кивает
+        if (System.currentTimeMillis() < voiceUntil) b.rotationPitch = (float) (Math.sin(b.ticksExisted * 0.9) * 8);
+        boolean swing = wave > 0 || dance > 0 || mining > 60;
         b.swingProgress = swing ? (b.ticksExisted % 8) / 8f : 0;
         if (b.swingProgress < b.prevSwingProgress) b.prevSwingProgress = 0;
 
+        work();
+        defend();
         react();
     }
 
@@ -246,32 +548,49 @@ public class Buddy extends CommandBase {
         long now = System.currentTimeMillis();
         if (greet > 0 && --greet == 0) {
             wave = 30;
-            say("Привет! Я Бро, буду рядом в игре. Напиши /bro помощь");
+            say("greet", " Напиши /bro помощь");
         }
+        if (greet > 0) return;
         if (victim != null && victim.deathTime > 0 && now - victimTime < 5000) {
-            say(pick("Хорош!", "Ого, как ты его!", "Чисто сделано", "Ещё один готов"));
+            say("kill");
             jump = 25;
             victim = null;
         }
         float hp = mc.thePlayer.getHealth();
         if (hp > 0 && hp <= 6 && !lowSaid) {
             lowSaid = true;
-            say("Осторожно, мало здоровья! Поешь или отойди");
+            say("lowhp");
         }
         if (hp > 10) lowSaid = false;
         boolean dead = hp <= 0;
-        if (dead && !wasDead) say("Ничего, сейчас вернём твои вещи");
+        if (dead && !wasDead) say("death");
         wasDead = dead;
+        if (Client.gift("bro.quiet", 0) == 1) return;
+
         long time = mc.theWorld.getWorldTime() % 24000;
-        boolean dark = time > 13000 && time < 23000;
-        if (dark && !night && mc.thePlayer.ticksExisted > 200) say("Темнеет. Держусь поближе");
-        night = dark;
-        if (now > nextIdle && greet <= 0) say(pick(IDLE));
+        boolean dark = time > 13000 && time < 23000 && mc.theWorld.provider.getDimensionId() == 0;
+        boolean wet = mc.theWorld.isRaining(), inWater = mc.thePlayer.isInWater();
+        boolean low = mc.thePlayer.posY < 30, up = mc.thePlayer.posY > 110;
+        ItemStack hand = mc.thePlayer.getHeldItem();
+        String item = hand == null ? "" : hand.getItem() instanceof ItemSword ? "sword" : hand.getItem() instanceof ItemPickaxe ? "pick" : "";
+        // замечания о том, что вокруг, не чаще раза в 20 секунд
+        if (now > nextIdle - 15000 && mc.thePlayer.ticksExisted > 200) {
+            String event = dark && !night ? "night" : wet && !rain ? "rain" : inWater && !swimming ? "water"
+                    : low && !deep ? "deep" : up && !high ? "high" : !item.isEmpty() && !item.equals(held) && random.nextInt(3) == 0 ? item : null;
+            night = dark;
+            rain = wet;
+            swimming = inWater;
+            deep = low;
+            high = up;
+            held = item;
+            if (event != null) say(event);
+        }
+        if (now > nextIdle && task == null) say("idle");
     }
 
     @SubscribeEvent
     public void onWorld(RenderWorldLastEvent e) {
-        EntityOtherPlayerMP b = body;
+        Body b = body;
         if (b == null || mc.thePlayer == null) return;
         float pt = e.partialTicks;
         double x = b.lastTickPosX + (b.posX - b.lastTickPosX) * pt - mc.getRenderManager().viewerPosX;
@@ -297,12 +616,12 @@ public class Buddy extends CommandBase {
             GlStateManager.rotate(mc.getRenderManager().playerViewX, 1, 0, 0);
             GlStateManager.scale(-0.018f, -0.018f, 0.018f);
             GlStateManager.disableLighting();
-            java.util.List<String> lines = mc.fontRendererObj.listFormattedStringToWidth(bubble, 150);
-            int top = -lines.size() * 10;
-            for (int i = 0; i < lines.size(); i++) {
-                int half = mc.fontRendererObj.getStringWidth(lines.get(i)) / 2;
+            List<String> rows = mc.fontRendererObj.listFormattedStringToWidth(bubble, 150);
+            int top = -rows.size() * 10;
+            for (int i = 0; i < rows.size(); i++) {
+                int half = mc.fontRendererObj.getStringWidth(rows.get(i)) / 2;
                 Gui.drawRect(-half - 3, top + i * 10 - 1, half + 3, top + i * 10 + 9, 0xC0101820);
-                mc.fontRendererObj.drawString(lines.get(i), -half, top + i * 10, 0xFFFFFF);
+                mc.fontRendererObj.drawString(rows.get(i), -half, top + i * 10, 0xFFFFFF);
             }
             GlStateManager.popMatrix();
         }

@@ -77,6 +77,7 @@ final class HudExtra {
         if (Module.MODULE_LIST.on()) moduleList(ms, w);
         info(ms, w, h, now);
         warnings(ms, w, h, now);
+        More.hud(ms, w, h, now);
     }
 
     private static void crosshair(MatrixStack ms, float x, float y, long now) {

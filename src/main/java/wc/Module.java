@@ -233,6 +233,29 @@ public class Module {
     static final Module TIMER = new Module(UTILS, "Stopwatch", "►", false, "Секундомер с момента включения", "Stopwatch since enabled");
     static final Module FOOD_WARN = new Module(UTILS, "Hunger Warning", "♦", false, "Напомнить поесть", "Remind to eat");
 
+    // ---------- ещё ----------
+    static final Module CRIT_FX = new Module(COMBAT, "Crit Stars", "✦", true, "Золотые звёзды при крите", "Golden stars on crits");
+    static final Module COMBO_SOUND = new Module(COMBAT, "Combo Melody", "♫", false, "Тон растёт с каждым ударом", "Pitch rises with combo");
+    static final Module SHAKE = new Module(COMBAT, "Hit Shake", "►", false, "Лёгкая тряска камеры при ударе", "Small camera shake on hit");
+    static final Module HURT_FLASH = new Module(COMBAT, "Hurt Flash", "♥", true, "Красная вспышка, когда бьют тебя", "Red flash when hurt");
+    static final Option AURORA_COLOR = color("aurora.color"), BLADE_COLOR = color("blade.color"), CLICK_COLOR = color("click.color");
+    static final Module AURORA = new Module(VISUALS, "Aurora", "✦", false, "Северное сияние в небе", "Northern lights", AURORA_COLOR);
+    static final Module METEORS = new Module(VISUALS, "Shooting Stars", "►", false, "Падающие звёзды", "Shooting stars");
+    static final Module LANTERNS = new Module(VISUALS, "Sky Lanterns", "■", false, "Небесные фонарики", "Floating lanterns");
+    static final Module BLADE = new Module(VISUALS, "Blade Trail", "×", true, "Дуга за взмахом оружия", "Arc behind your swing", BLADE_COLOR);
+    static final Module CLICK_RING = new Module(VISUALS, "Use Ripple", "◎", true, "Круг там, где поставил блок", "Ripple where you place", CLICK_COLOR);
+    static final Module HEAL_FX = new Module(VISUALS, "Heal Hearts", "♥", true, "Сердечки при лечении", "Hearts on healing");
+    static final Module LEVEL_FX = new Module(VISUALS, "Level Up Salute", "✦", true, "Салют при новом уровне", "Firework on level up");
+    static final Module SCREEN_SNOW = new Module(VISUALS, "Screen Snow", "◎", false, "Новогодний снег на экране", "Snow on screen");
+    static final Module DATE = new Module(HUD, "Date and Time", "◎", false, "Дата и время с секундами", "Date and time");
+    static final Module HELD = new Module(HUD, "Held Item", "▣", false, "Что в руке, сколько и прочность", "Item in hand info");
+    static final Module XP_INFO = new Module(HUD, "XP Info", "♦", false, "Сколько до уровня", "Progress to next level");
+    static final Module SUN = new Module(HUD, "Day Night Timer", "☰", false, "Сколько до ночи или утра", "Time until night or day");
+    static final Module ELYTRA = new Module(HUD, "Elytra Info", "►", false, "Высота и скорость в полёте", "Height and speed in flight");
+    static final Module LOOK_POS = new Module(HUD, "Block Position", "▣", false, "Координаты блока под прицелом", "Aimed block position");
+    static final Module VISUALIZER = new Module(MUSIC, "Visualizer", "♫", true, "Полоски, пляшущие под музыку", "Bars moving with music");
+    static final Module BREAK_TIME = new Module(UTILS, "Break Reminder", "♥", false, "Напомнить отдохнуть раз в час", "Hourly rest reminder");
+
     // ---------- музыка ----------
     static final Option ANCHOR = opt("lyrics.anchor", "Где висит", 1, "Точка в мире", "Перед игроком", "Орбита");
     static final Option SCALE = opt("lyrics.scale", "Размер", 2, "Очень мелкий", "Мелкий", "Обычный", "Крупный", "Огромный");

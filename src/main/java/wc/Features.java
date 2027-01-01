@@ -130,6 +130,7 @@ public class Features {
         if (p == null || mc.level == null) return;
         effects.tick();
         World3D.tick();
+        More.tick();
 
         if (Module.TIME_CHANGER.on()) mc.level.setDayTime(new long[]{23500, 6000, 12500, 15000, 18000}[Module.TIME.get()]);
         if (Module.WEATHER_CHANGER.on()) mc.level.setRainLevel(Module.WEATHER.get());

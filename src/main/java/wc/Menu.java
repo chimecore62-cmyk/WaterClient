@@ -71,7 +71,18 @@ public class Menu extends Screen {
             };
         } else if (tab == Module.HUD) {
             card(out, tr("Переместить HUD", "Move HUD"), tr("Перетащи элементы пальцем", "Drag elements"), "✦").click = () -> minecraft.setScreen(new HudEditor(this));
+        } else if (tab == Module.VISUALS) {
+            card(out, tr("Салют!", "Fireworks!"), tr("Запустить прямо сейчас", "Launch right now"), "✦").click = () -> {
+                More.salute();
+                onClose();
+            };
         } else if (tab == Module.UTILS) {
+            card(out, tr("Скопировать координаты", "Copy coordinates"), tr("В буфер обмена", "To clipboard"), "▣").click = () -> {
+                if (minecraft.player == null) return;
+                minecraft.keyboardHandler.setClipboard((int) Math.floor(minecraft.player.getX()) + " " + (int) Math.floor(minecraft.player.getY())
+                        + " " + (int) Math.floor(minecraft.player.getZ()));
+                Extras.note("Координаты скопированы", true);
+            };
             for (int i = 1; i <= 3; i++) {
                 int n = i;
                 Card c = card(out, tr("Метка ", "Marker ") + i, Extras.hasPoint(i) ? Extras.point(i, "x") + " " + Extras.point(i, "y") + " " + Extras.point(i, "z")

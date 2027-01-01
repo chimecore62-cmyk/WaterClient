@@ -114,6 +114,7 @@ public class World3D {
                         ca, cb, Draw3D.argb(cb, 0), Draw3D.argb(ca, 0));
             }
             ring(mc, pt, now);
+            More.draw(pt, now);
             for (double[] s : STEPS) {
                 float left = 1 - (float) (now - s[3]) / 3000f;
                 int c = Draw3D.color(Module.STEP_COLOR, left);

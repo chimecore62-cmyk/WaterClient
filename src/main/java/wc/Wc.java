@@ -34,6 +34,7 @@ public class Wc {
         MinecraftForge.EVENT_BUS.register(effects);
         MinecraftForge.EVENT_BUS.register(new Features(effects));
         MinecraftForge.EVENT_BUS.register(new World3D());
+        MinecraftForge.EVENT_BUS.register(new More());
     }
 
     @SubscribeEvent

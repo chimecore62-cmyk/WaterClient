@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All rights reserved"
+
+[[mods]]
+modId="waterclient"
+version="2.0.0"
+displayName="WaterClient"
+description="Visual client: menu, HUD, music player and lyrics"

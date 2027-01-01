@@ -1,0 +1,42 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+'
+    }
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+
+group = 'wc'
+version = '2.0.0'
+archivesBaseName = 'waterclient-v2'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+}
+
+repositories { mavenCentral() }
+
+// декодер MP3 кладём прямо в jar
+configurations { shade }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
+    implementation 'javazoom:jlayer:1.0.1'
+    shade 'javazoom:jlayer:1.0.1'
+}
+
+jar {
+    from { configurations.shade.collect { zipTree(it) } }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+jar.finalizedBy('reobfJar')

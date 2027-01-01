@@ -1,0 +1,295 @@
+package wc;
+
+import com.mojang.blaze3d.matrix.MatrixStack;
+import net.minecraft.client.gui.AbstractGui;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.util.text.StringTextComponent;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Меню: боковая панель, поиск и карточки в две колонки. */
+public class Menu extends Screen {
+    private static final float W = 690, H = 500;
+    private static final String[] ICONS = {"◎", "▣", "⚙", "♦", "☰", "♫", "✦", "■"};
+    private static int tab = Module.HUD;
+    private final Screen parent;
+    private String search = "";
+    private float scroll, k, left, top, pressY, lastY;
+    private boolean dragged;
+    private Module opened;
+    private final long born = System.currentTimeMillis();
+
+    public Menu(Screen parent) {
+        super(new StringTextComponent("WaterClient"));
+        this.parent = parent;
+    }
+
+    /** Карточка: функция, цвет темы или действие. */
+    private static class Card {
+        String name, hint, icon;
+        boolean on;
+        Runnable click, settings;
+    }
+
+    private static boolean english() {
+        return Config.get("lang", 0) == 1;
+    }
+
+    private static String tr(String ru, String en) {
+        return english() ? en : ru;
+    }
+
+    private List<Card> cards() {
+        List<Card> out = new ArrayList<>();
+        String find = search.toLowerCase();
+        for (Module m : Module.ALL) {
+            if (find.isEmpty() ? m.tab != tab : !(m.id.toLowerCase().contains(find) || m.ru.toLowerCase().contains(find))) continue;
+            Card c = card(out, m.id, tr(m.ru, m.en), m.icon);
+            c.on = m.on();
+            c.click = m::toggle;
+            if (!m.options.isEmpty()) c.settings = () -> opened = m;
+        }
+        if (!find.isEmpty()) return out;
+        if (tab == 6) {
+            for (int i = 0; i < Gfx.THEME_NAMES.length; i++) {
+                int n = i;
+                Card c = card(out, Gfx.THEME_NAMES[i], tr("Цвет клиента", "Client color"), "✦");
+                c.on = Config.get("theme", 0) == i;
+                c.click = () -> Config.set("theme", n);
+            }
+        } else if (tab == Module.MUSIC) {
+            card(out, tr("Открыть плеер", "Open player"), tr("Песни, перемотка, текст", "Songs, seeking, lyrics"), "►")
+                    .click = () -> minecraft.setScreen(new PlayerScreen(this));
+        } else if (tab == 7) {
+            card(out, tr("Сбросить всё", "Reset all"), tr("Вернуть настройки по умолчанию", "Restore defaults"), "×").click = Config::reset;
+        }
+        return out;
+    }
+
+    private static Card card(List<Card> list, String name, String hint, String icon) {
+        Card c = new Card();
+        c.name = name;
+        c.hint = hint;
+        c.icon = icon;
+        list.add(c);
+        return c;
+    }
+
+    @Override
+    public void render(MatrixStack ms, int mx, int my, float pt) {
+        float open = Math.min(1, (System.currentTimeMillis() - born) / 160f);
+        k = Math.min(width * 0.96f / W, height * 0.96f / H);
+        left = (width - W * k) / 2;
+        top = (height - H * k) / 2 + (1 - open) * 8;
+        Gfx.alpha = open;
+        Gfx.rect(ms, -2, -2, width + 4, height + 4, 0, 0x60050208);
+
+        ms.pushPose();
+        ms.translate(left, top, 0);
+        ms.scale(k, k, 1);
+        int a = Gfx.accent(), a2 = Gfx.accent2();
+        float x = (mx - left) / k, y = (my - top) / k;
+
+        Gfx.glow(ms, 0, 0, W, H, 18, a, 10);
+        Gfx.rect(ms, 0, 0, W, H, 18, 0xF2171026);
+        Gfx.rect(ms, 0, 0, 200, H, 18, 0x22000000);
+        Gfx.border(ms, 0, 0, W, H, 18, Gfx.fade(a, 0.55f), 1);
+        Gfx.rect(ms, 200, 10, 1, H - 20, 0, 0x22FFFFFF);
+
+        // логотип
+        Gfx.gradient(ms, 20, 24, 30, 30, 9, a, a2);
+        Gfx.text(ms, "W", 35 - Gfx.width("W", 18, true) / 2, 27, 18, 0xFFFFFFFF, true);
+        Gfx.text(ms, "WATERCLIENT", 58, 23, 17, a, true);
+        Gfx.text(ms, "v2.0 · 1.16.5", 58, 43, 10, 0xFF8A82A0, false);
+
+        String[] names = english() ? Module.TABS_EN : Module.TABS;
+        for (int i = 0; i < names.length; i++) {
+            float ty = 84 + i * 40;
+            boolean sel = i == tab && search.isEmpty();
+            if (sel) {
+                Gfx.glow(ms, 14, ty, 174, 34, 10, a, 6);
+                Gfx.gradient(ms, 14, ty, 174, 34, 10, Gfx.fade(a, 0.55f), Gfx.fade(a2, 0.25f));
+                Gfx.border(ms, 14, ty, 174, 34, 10, Gfx.fade(a, 0.9f), 1);
+                Gfx.rect(ms, 14, ty + 8, 3, 18, 1.5f, 0xFFFFFFFF);
+            } else if (x > 14 && x < 188 && y > ty && y < ty + 34) {
+                Gfx.rect(ms, 14, ty, 174, 34, 10, 0x18FFFFFF);
+            }
+            Gfx.text(ms, ICONS[i], 28, ty + 7, 14, sel ? 0xFFFFFFFF : 0xFF8A82A0, false);
+            Gfx.text(ms, names[i], 52, ty + 8, 13, sel ? 0xFFFFFFFF : 0xFFB4ADC8, sel);
+        }
+
+        // язык и профиль
+        for (int i = 0; i < 2; i++) {
+            float bx = 20 + i * 82;
+            boolean sel = Config.get("lang", 0) == i;
+            Gfx.rect(ms, bx, 412, 78, 22, 11, sel ? Gfx.fade(a, 0.5f) : 0x14FFFFFF);
+            String s = i == 0 ? "Russian" : "English";
+            Gfx.text(ms, s, bx + 39 - Gfx.width(s, 10, sel) / 2, 416, 10, sel ? 0xFFFFFFFF : 0xFF8A82A0, sel);
+        }
+        Gfx.rect(ms, 14, 442, 174, 44, 12, 0x18FFFFFF);
+        Gfx.gradient(ms, 22, 449, 30, 30, 8, a, a2);
+        if (minecraft.player != null) {
+            minecraft.getTextureManager().bind(minecraft.player.getSkinTextureLocation());
+            com.mojang.blaze3d.systems.RenderSystem.color4f(1, 1, 1, open);
+            AbstractGui.blit(ms, 24, 451, 26, 26, 8, 8, 8, 8, 64, 64);
+        }
+        String user = minecraft.getUser().getName();
+        Gfx.text(ms, Gfx.cut(user, 12, true, 118), 60, 450, 12, 0xFFFFFFFF, true);
+        Gfx.text(ms, tr("Твой клиент", "Your client"), 60, 466, 9, a, false);
+
+        // шапка
+        Gfx.text(ms, search.isEmpty() ? names[tab] : tr("Поиск", "Search"), 222, 20, 20, 0xFFFFFFFF, true);
+        Gfx.text(ms, (english() ? Module.HINTS_EN : Module.HINTS)[tab], 222, 47, 10, 0xFF8A82A0, false);
+        round(ms, 622, 22, "♫", x, y);
+        round(ms, 658, 22, "×", x, y);
+
+        Gfx.rect(ms, 218, 70, 456, 36, 11, Gfx.fade(a, 0.16f));
+        Gfx.border(ms, 218, 70, 456, 36, 11, Gfx.fade(a, 0.35f), 1);
+        boolean caret = System.currentTimeMillis() / 500 % 2 == 0;
+        Gfx.text(ms, search.isEmpty() ? tr("Поиск функций...", "Search modules...") : search + (caret ? "|" : ""), 238, 79, 12,
+                search.isEmpty() ? 0xFF8A82A0 : 0xFFFFFFFF, false);
+
+        List<Card> cards = cards();
+        float max = Math.max(0, (cards.size() + 1) / 2 * 80 - (H - 128));
+        scroll = Math.max(0, Math.min(scroll, max));
+        Gfx.scissor(left + 210 * k, top + 116 * k, 472 * k, (H - 126) * k);
+        for (int i = 0; i < cards.size(); i++) {
+            Card c = cards.get(i);
+            float cx = 218 + i % 2 * 232, cy = 118 + i / 2 * 80 - scroll;
+            if (cy > H || cy < 40) continue;
+            boolean hover = x > cx && x < cx + 224 && y > cy && y < cy + 70 && y > 116 && opened == null;
+            Gfx.rect(ms, cx, cy, 224, 70, 14, c.on ? Gfx.fade(a, 0.22f) : hover ? 0x22FFFFFF : 0x12FFFFFF);
+            Gfx.border(ms, cx, cy, 224, 70, 14, Gfx.fade(a, c.on ? 0.7f : 0.25f), 1);
+            if (c.on) Gfx.glow(ms, cx + 12, cy + 17, 36, 36, 18, a, 6);
+            Gfx.gradient(ms, cx + 12, cy + 17, 36, 36, 18, c.on ? a : 0x30FFFFFF, c.on ? a2 : 0x18FFFFFF);
+            Gfx.text(ms, c.icon, cx + 30 - Gfx.width(c.icon, 16, true) / 2, cy + 24, 16, 0xFFFFFFFF, true);
+            Gfx.text(ms, Gfx.cut(c.name, 13, true, 108), cx + 58, cy + 15, 13, 0xFFFFFFFF, true);
+            Gfx.text(ms, Gfx.cut(c.hint, 10, false, 154), cx + 58, cy + 39, 10, 0xFF9B93B4, false);
+            if (c.settings != null) Gfx.text(ms, "⚙", cx + 160, cy + 14, 13, 0xFFB4ADC8, false);
+            Gfx.rect(ms, cx + 178, cy + 14, 34, 18, 9, c.on ? a : 0x30FFFFFF);
+            Gfx.rect(ms, cx + (c.on ? 196 : 180), cy + 16, 14, 14, 7, 0xFFFFFFFF);
+        }
+        Gfx.noScissor();
+        if (cards.isEmpty()) {
+            String s = tr("Пока пусто. Скажи, что сюда добавить", "Nothing here yet. Say what to add");
+            Gfx.text(ms, s, 445 - Gfx.width(s, 12, false) / 2, 270, 12, 0xFF8A82A0, false);
+        }
+        if (max > 0) Gfx.rect(ms, 679, 118 + (H - 140 - 60) * scroll / max, 3, 60, 1.5f, Gfx.fade(a, 0.7f));
+
+        if (opened != null) {
+            Gfx.rect(ms, 0, 0, W, H, 18, 0xB0000000);
+            float h = 70 + opened.options.size() * 42;
+            float oy = (H - h) / 2;
+            Gfx.rect(ms, 205, oy, 280, h, 16, 0xFF1D1430);
+            Gfx.border(ms, 205, oy, 280, h, 16, a, 1);
+            Gfx.text(ms, opened.id, 225, oy + 16, 16, 0xFFFFFFFF, true);
+            round(ms, 452, oy + 14, "×", x, y);
+            for (int i = 0; i < opened.options.size(); i++) {
+                Module.Option o = opened.options.get(i);
+                float ry = oy + 52 + i * 42;
+                Gfx.rect(ms, 217, ry, 256, 34, 10, 0x18FFFFFF);
+                Gfx.text(ms, o.name, 230, ry + 8, 12, 0xFFB4ADC8, false);
+                String v = o.values[o.get()];
+                Gfx.text(ms, v, 460 - Gfx.width(v, 12, true), ry + 8, 12, a, true);
+            }
+        }
+        ms.popPose();
+        Gfx.alpha = 1;
+    }
+
+    private void round(MatrixStack ms, float x, float y, String icon, float mx, float my) {
+        Gfx.rect(ms, x - 14, y, 28, 28, 14, Math.hypot(mx - x, my - y - 14) < 16 ? 0x40FFFFFF : 0x18FFFFFF);
+        Gfx.text(ms, icon, x - Gfx.width(icon, 15, true) / 2, y + 4, 15, 0xFFFFFFFF, true);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        pressY = lastY = (float) my;
+        dragged = false;
+        return true;
+    }
+
+    // тап срабатывает при отпускании, чтобы прокрутка ничего не включала
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (Math.abs(my - pressY) > 5) dragged = true;
+        if (dragged) scroll -= (float) (my - lastY) / k;
+        lastY = (float) my;
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (dragged) return true;
+        float x = (float) (mx - left) / k, y = (float) (my - top) / k;
+        if (opened != null) {
+            float h = 70 + opened.options.size() * 42, oy = (H - h) / 2;
+            for (int i = 0; i < opened.options.size(); i++) {
+                if (x > 217 && x < 473 && y > oy + 52 + i * 42 && y < oy + 86 + i * 42) opened.options.get(i).next();
+            }
+            if (x < 205 || x > 485 || y < oy || y > oy + h || Math.hypot(x - 452, y - oy - 28) < 18) opened = null;
+            Config.save();
+            return true;
+        }
+        if (Math.hypot(x - 658, y - 36) < 17) onClose();
+        else if (Math.hypot(x - 622, y - 36) < 17) minecraft.setScreen(new PlayerScreen(this));
+        for (int i = 0; i < Module.TABS.length; i++) {
+            if (x > 14 && x < 188 && y > 84 + i * 40 && y < 118 + i * 40) {
+                tab = i;
+                search = "";
+                scroll = 0;
+            }
+        }
+        if (y > 412 && y < 434 && x > 20 && x < 180) Config.set("lang", x < 100 ? 0 : 1);
+        if (y > 116 && y < H - 10) {
+            List<Card> cards = cards();
+            for (int i = 0; i < cards.size(); i++) {
+                float cx = 218 + i % 2 * 232, cy = 118 + i / 2 * 80 - scroll;
+                if (x < cx || x > cx + 224 || y < cy || y > cy + 70) continue;
+                Card c = cards.get(i);
+                // шестерёнка или правый клик открывают настройки
+                if (c.settings != null && (button == 1 || x > cx + 148 && x < cx + 176 && y < cy + 40)) c.settings.run();
+                else c.click.run();
+            }
+        }
+        Config.save();
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta) {
+        scroll -= (float) delta * 40;
+        return true;
+    }
+
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (c >= ' ' && search.length() < 24) {
+            search += c;
+            scroll = 0;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
+            search = search.substring(0, search.length() - 1);
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
+    }
+
+    @Override
+    public void onClose() {
+        Config.save();
+        minecraft.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

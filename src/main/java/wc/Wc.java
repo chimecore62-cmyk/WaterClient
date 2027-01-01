@@ -1,0 +1,51 @@
+package wc;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.IngameMenuScreen;
+import net.minecraft.client.gui.screen.MainMenuScreen;
+import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.text.StringTextComponent;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.lwjgl.glfw.GLFW;
+
+@Mod("waterclient")
+public class Wc {
+    private static final KeyBinding MENU = new KeyBinding("WaterClient menu", GLFW.GLFW_KEY_RIGHT_SHIFT, "WaterClient");
+
+    public Wc() {
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
+    }
+
+    private void setup(FMLClientSetupEvent e) {
+        Config.load();
+        ClientRegistry.registerKeyBinding(MENU);
+        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Hud());
+        MinecraftForge.EVENT_BUS.register(new WorldLyrics());
+    }
+
+    @SubscribeEvent
+    public void onTick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Music.tick();
+        Minecraft mc = Minecraft.getInstance();
+        while (MENU.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu(null));
+    }
+
+    // на телефоне удобнее кнопкой, чем клавишей
+    @SubscribeEvent
+    public void onScreen(GuiScreenEvent.InitGuiEvent.Post e) {
+        if (!(e.getGui() instanceof IngameMenuScreen) && !(e.getGui() instanceof MainMenuScreen)) return;
+        Minecraft mc = Minecraft.getInstance();
+        e.addWidget(new Button(4, 4, 98, 20, new StringTextComponent("WaterClient"), b -> mc.setScreen(new Menu(e.getGui()))));
+        e.addWidget(new Button(4, 28, 98, 20, new StringTextComponent("Музыка"), b -> mc.setScreen(new PlayerScreen(e.getGui()))));
+    }
+}

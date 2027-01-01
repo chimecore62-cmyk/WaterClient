@@ -179,6 +179,19 @@ public class Module {
     static final Option PET_COLOR = color("pet.color");
     static final Module PET = new Module(COSMETICS, "Cube Pet", "♥", false, "Летающий питомец-кубик", "Floating cube pet", PET_COLOR);
 
+    static final Module SANTA = new Module(COSMETICS, "Santa Hat", "✦", false, "Новогодняя шапка", "Christmas hat");
+    static final Option TOPHAT_COLOR = color("tophat.color"), WIZARD_COLOR = color("wizard.color"), EARS_COLOR = color("ears.color");
+    static final Option TAIL_COLOR = color("tail.color"), DRAGON_COLOR = color("dragon.color"), SWORDS_COLOR = color("swords.color"), BALLOON_COLOR = color("balloon.color");
+    static final Module TOPHAT = new Module(COSMETICS, "Top Hat", "■", false, "Цилиндр", "Top hat", TOPHAT_COLOR);
+    static final Module WIZARD = new Module(COSMETICS, "Wizard Hat", "✦", false, "Шляпа волшебника со звёздами", "Wizard hat with stars", WIZARD_COLOR);
+    static final Option EARS_TYPE = opt("ears.type", "Вид", 0, "Кошачьи", "Заячьи");
+    static final Module EARS = new Module(COSMETICS, "Ears", "♥", false, "Ушки, иногда дёргаются", "Twitching ears", EARS_TYPE, EARS_COLOR);
+    static final Module TAIL = new Module(COSMETICS, "Tail", "☰", false, "Пушистый хвост виляет", "Wagging fluffy tail", TAIL_COLOR);
+    static final Module DRAGON = new Module(COSMETICS, "Dragon Pet", "♦", false, "Маленький дракон летает вокруг", "Little dragon flying around", DRAGON_COLOR);
+    static final Module SNOWMAN = new Module(COSMETICS, "Snowman Pet", "♥", false, "Снеговик прыгает рядом", "Hopping snowman");
+    static final Module SWORDS = new Module(COSMETICS, "Flying Swords", "×", false, "Мечи парят за спиной", "Swords floating behind you", SWORDS_COLOR);
+    static final Module BALLOON = new Module(COSMETICS, "Balloon", "◎", false, "Воздушный шарик на нитке", "Balloon on a string", BALLOON_COLOR);
+
     // ---------- камера ----------
     static final Option ZOOM_POWER = opt("zoom.power", "Сила", 1, "x2", "x3", "x5", "x8");
     static final Option ZOOM_MODE = opt("zoom.mode", "Как", 0, "Клавиша C", "Всегда");

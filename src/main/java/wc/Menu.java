@@ -79,6 +79,11 @@ public class Menu extends Screen {
                 c.on = Extras.hasPoint(i);
                 c.click = () -> Extras.togglePoint(n);
             }
+        } else if (tab == Module.COSMETICS) {
+            card(out, tr("Посмотреть на себя", "Look at yourself"), tr("Камера спереди, F5 вернёт", "Front camera, F5 to return"), "◎").click = () -> {
+                minecraft.options.setCameraType(net.minecraft.client.settings.PointOfView.THIRD_PERSON_FRONT);
+                onClose();
+            };
         } else if (tab == Module.CONFIGS) {
             for (int i = 1; i <= 3; i++) {
                 int slot = i;

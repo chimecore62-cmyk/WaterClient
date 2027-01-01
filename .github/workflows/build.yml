@@ -13,8 +13,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 7.5.1
-          cache-disabled: false
-          cache-read-only: false
+          cache-disabled: true
       - name: Download MP3 decoder
         run: mkdir -p libs && curl -sSfL --retry 3 -o libs/jlayer-1.0.1.jar https://repo.maven.apache.org/maven2/javazoom/jlayer/1.0.1/jlayer-1.0.1.jar
       # сервер Forge иногда отдаёт не всё: скачанное остаётся, повторяем за недостающим
@@ -22,7 +21,7 @@ jobs:
         run: |
           for i in 1 2 3 4 5 6 7 8; do
             echo "=== attempt $i ==="
-            gradle build --no-daemon --stacktrace && exit 0
+            gradle build --no-daemon --stacktrace --refresh-dependencies && exit 0
             sleep 30
           done
           exit 1

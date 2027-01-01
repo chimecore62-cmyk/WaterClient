@@ -16,20 +16,14 @@ import java.util.*;
 
 /** ClickGUI по макету 1024x576. */
 public class WaterGui extends GuiScreen {
-    private static final String[] CATEGORIES = {"Combat", "Movement", "Render", "Visuals", "Cosmetics", "World", "Utility", "Configs"};
-    private static final String[] COMBAT = {"TargetHUD", "HitEffect", "HitWave", "KillWave", "HitSound", "KillSound", "KillLightning", "KillBeam",
-            "TargetEffect", "Ghosts", "Hitmarker", "Combo", "HitDistance", "Crosshair", "DotCrosshair", "CircleCrosshair", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "SwirlHit", "SwirlKill", "Lyrics3D", "PillHotbar", "PillInfo", "MyMascot",
-            "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal", "DeathTornado", "DeathSoul", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"};
+    private static final String[] CATEGORIES = {"Combat", "Movement", "HUD", "Visuals", "Cosmetics", "World", "Utility", "Configs", "Kill FX", "FPS"};
+    private static final String[] COMBAT = {"TargetHUD", "TargetEffect", "TargetArrow", "Ghosts", "Combo", "HitDistance", "Hitmarker", "Crosshair", "DotCrosshair", "CircleCrosshair", "HitEffect", "HitWave", "HitStars", "SlashEffect", "SwirlHit", "DamageNumbers", "HitSound", "SoundOrb", "SoundPling", "SoundAnvil", "SoundPop", "SoundGlass", "SoundDrum", "SoundBell", "SoundCat", "SoundFirework", "SoundGolem", "PartHearts", "PartNotes", "PartFlames", "PartStars", "PartMagic", "PartEmerald", "PartSnow", "PartLava", "PartRainbow", "PartPortal"};
     private static final String[] MOVEMENT = {"ToggleSprint", "ToggleSneak", "AutoWalk", "AutoSwim", "SmoothZoom"};
-    private static final String[] VISUALS = {"ChinaHat", "JumpCircle", "BlockOverlay", "DamageNumbers", "MotionBlur", "Breadcrumbs", "Nametags",
-            "Circle", "PulseRings", "Helix", "Trail", "Prediction", "HurtFlash", "LowHpGlow", "AccentGlow", "Cinematic", "ScreenSnow", "TntTimer", "ItemTags", "ArrowTrail", "FootSteps", "LandingRing",
-            "TargetArrow", "Comet", "HotbarGlow",
-            "Aurora", "MagicCircle", "Lanterns", "ShootingStars", "HitStars", "SlashEffect", "SpeedLines", "Vignette", "KillBanner", "WaypointBeam", "DeathBeam", "ChunkBorders"};
-    private static final String[] PLAYER = {"VideoStyle", "TextureEditor", "SkyStudio", "MusicPlayer", "FreeCam", "Buddy", "BuddyVoice", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit",
-            "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats",
-            "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam",
-            "SetWaypoint", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"};
-    private static final String[] WORLD = {"NoRain", "WetWorld", "MistFog", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall", "SnowTrail", "FrostScreen"};
+    private static final String[] VISUALS = {"JumpCircle", "LandingRing", "FootSteps", "MagicCircle", "Circle", "PulseRings", "Helix", "Comet", "Trail", "ArrowTrail", "Breadcrumbs", "Prediction", "BlockOverlay", "Nametags", "MotionBlur", "Cinematic", "Vignette", "SpeedLines", "HurtFlash", "LowHpGlow", "AccentGlow", "ScreenSnow", "HotbarGlow", "FullBright", "NoFire", "NoFog", "NoBob", "NoHurtCam"};
+    private static final String[] PLAYER = {"VideoStyle", "TextureEditor", "SkyStudio", "MusicPlayer", "Lyrics3D", "FreeCam", "Buddy", "BuddyVoice", "AutoGG", "AutoRespawn", "ChatTime", "AntiSpam", "MentionSound", "CopyCoords", "CopyServerIP", "IdleFpsLimit", "DurabilityWarning", "HungerWarning", "FireWarning", "PotionWarning", "ArrowWarning", "KillStats", "SetWaypoint", "WaypointBeam", "DeathBeam", "TntTimer", "ItemTags", "ItemCounter", "NetherCoords", "InventoryFullWarning", "NightReminder", "BreakReminder", "ClearChat", "MuteInactive"};
+    private static final String[] WORLD = {"NoRain", "WetWorld", "MistFog", "Aurora", "Lanterns", "ShootingStars", "Fireflies", "Sakura", "StarDust", "Bubbles", "Embers", "Snowfall", "SnowTrail", "FrostScreen", "ChunkBorders", "DayCycle"};
+    private static final String[] KILLFX = {"KillBanner", "KillSound", "KillWave", "KillBeam", "KillLightning", "SwirlKill", "SoulHeaven", "SoulHell", "GoldStatue", "GiantSoul", "DeathSoul", "DeathTornado", "DeathConfetti", "DeathCross", "DeathCrystals", "DeathBlackHole", "DeathRings", "DeathExplosion", "DeathHearts", "DeathSnowburst", "DeathFirework", "DeathJingle"};
+    private static final String[] SPEED = {"MaxFPS", "FastGraphics", "NoClouds", "FewParticles", "NoShadows", "NoSmoothLight", "Distance6", "NoVsync", "CullMobs", "NoNameTags"};
 
     private static final String[] GROUPS = {"WINGS", "CAPES", "HATS", "BODY", "AURA", "PETS", "NY"};
     private static final String[][] ITEMS = {
@@ -142,20 +136,17 @@ public class WaterGui extends GuiScreen {
         for (String[] g : ITEMS) cosmetics.addAll(Arrays.asList(g));
         if (category == 0) return Arrays.asList(COMBAT);
         if (category == 1) return Arrays.asList(MOVEMENT);
+        if (category == 8) return Arrays.asList(KILLFX);
+        if (category == 9) return Arrays.asList(SPEED);
         if (category == 3) return Arrays.asList(VISUALS);
         if (category == 4) return cosmetics;
-        if (category == 5) {
-            List<String> list = new ArrayList<String>(Arrays.asList(WORLD));
-            list.add("DayCycle");
-            return list;
-        }
+        if (category == 5) return Arrays.asList(WORLD);
         if (category == 6) return Arrays.asList(PLAYER);
         if (category == 2) {
-            // всё, что не попало в другие разделы
-            for (String n : all) {
-                if (!Arrays.asList(COMBAT).contains(n) && !Arrays.asList(MOVEMENT).contains(n) && !Arrays.asList(VISUALS).contains(n)
-                        && !Arrays.asList(WORLD).contains(n) && !n.equals("DayCycle") && !Arrays.asList(PLAYER).contains(n) && !cosmetics.contains(n)) out.add(n);
-            }
+            // всё, что не попало в другие разделы, это элементы экрана
+            List<String> used = new ArrayList<String>(cosmetics);
+            for (String[] g : new String[][]{COMBAT, MOVEMENT, VISUALS, WORLD, PLAYER, KILLFX, SPEED}) used.addAll(Arrays.asList(g));
+            for (String n : all) if (!used.contains(n)) out.add(n);
         }
         return out;
     }
@@ -164,13 +155,17 @@ public class WaterGui extends GuiScreen {
         return s.equals("bind") ? 16 : 24;
     }
 
+    private static float descHeight(String name) {
+        return Desc.lines(name).size() * 9;
+    }
+
     private List<Card> cards() {
         List<Card> list = new ArrayList<Card>();
         float[] bottom = new float[columns()];
         Arrays.fill(bottom, 177);
         for (String name : modules()) {
             Card c = new Card(name);
-            c.h = 28;
+            c.h = 28 + descHeight(name);
             for (String s : Client.settings(name)) c.h += rowHeight(s);
             int col = 0;
             for (int i = 1; i < bottom.length; i++) if (bottom[i] < bottom[col]) col = i;
@@ -247,6 +242,13 @@ public class WaterGui extends GuiScreen {
         } else if (i == 6) {
             Gfx.rect(x + 3, y, 5, 5, 2.5, c);
             Gfx.rect(x + 1, y + 6, 9, 5, 2.5, c);
+        } else if (i == 8) {
+            Gfx.outline(x + 1, y, 9, 9, 4.5, c, c, 1.4f, t / 1.4f);
+            Gfx.rect(x + 3, y + 3, 2, 2, 1, c);
+            Gfx.rect(x + 7, y + 3, 2, 2, 1, c);
+            Gfx.lines(c, t, x + 4, y + 8, x + 4, y + 11, x + 8, y + 11, x + 8, y + 8);
+        } else if (i == 9) {
+            Gfx.lines(c, t, x + 7, y, x + 2, y + 6, x + 6, y + 6, x + 4, y + 11, x + 10, y + 4, x + 6, y + 4, x + 7, y);
         } else {
             for (int r = 0; r < 3; r++) {
                 Gfx.lines(c, t, x, y + 1 + r * 4, x + 11, y + 1 + r * 4);
@@ -343,7 +345,12 @@ public class WaterGui extends GuiScreen {
                 float size = Math.min(10, 10 * 80 / Gfx.width(title, 10, true));
                 Gfx.text(title, c.x + 18, c.y + 5, size, text, true);
                 toggle(c.x + 102, c.y + 7, on);
-                float y = c.y + 24;
+                float y = c.y + 20;
+                for (String d : Desc.lines(c.name)) {
+                    Gfx.text(d, c.x + 8, y, 7.5f, dim, false);
+                    y += 9;
+                }
+                y += 4;
                 for (String s : Client.settings(c.name)) {
                     int v = Client.get(c.name, s);
                     Gfx.text(settingName(s), c.x + 8, y, 8.5f, text, false);
@@ -467,7 +474,7 @@ public class WaterGui extends GuiScreen {
         mx = localX(mx);
         my = localY(my);
         for (Card c : cards()) {
-            float y = c.y + 24;
+            float y = c.y + 24 + descHeight(c.name);
             for (String s : Client.settings(c.name)) {
                 if (!s.equals("bind") && !s.equals("color") && in(mx, my, c.x, y + 9, 127, 15)) {
                     dragName = c.name;
@@ -570,11 +577,11 @@ public class WaterGui extends GuiScreen {
         my = localY(my);
         for (Card c : cards()) {
             if (!in(mx, my, c.x, c.y, 127, c.h)) continue;
-            if (my < c.y + 24) {
+            if (my < c.y + 24 + descHeight(c.name)) {
                 Client.toggle(c.name);
                 return;
             }
-            float y = c.y + 24;
+            float y = c.y + 24 + descHeight(c.name);
             for (String s : Client.settings(c.name)) {
                 if (in(mx, my, c.x, y, 127, rowHeight(s))) {
                     if (s.equals("bind")) {

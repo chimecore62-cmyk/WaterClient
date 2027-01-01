@@ -206,6 +206,12 @@ public class Menu extends GuiScreen {
         Extra.round(p[0], p[1], p[2], p[3], 8, 0xF8101018);
         drawCenteredString(fontRendererObj, editing, width / 2, p[1] + 7, Extra.accent());
         java.util.List<String> list = Client.settings(editing);
+        // что делает функция: под окном настроек
+        java.util.List<String> about = fontRendererObj.listFormattedStringToWidth(Desc.of(editing), p[2] - 12);
+        int ay = p[1] + p[3] + 5;
+        if (ay + about.size() * 10 + 6 > height) ay = Math.max(2, p[1] - about.size() * 10 - 9);
+        Extra.round(p[0], ay, p[2], about.size() * 10 + 6, 6, 0xF8101018);
+        for (int i = 0; i < about.size(); i++) fontRendererObj.drawStringWithShadow(about.get(i), p[0] + 6, ay + 4 + i * 10, 0xC0C0D0);
         for (int i = 0; i <= list.size(); i++) {
             int[] b = row(i);
             Extra.round(b[0], b[1], b[2], b[3], 4, in(b, mx, my) ? 0x40FFFFFF : 0x22FFFFFF);

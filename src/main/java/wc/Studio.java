@@ -54,6 +54,8 @@ public class Studio {
         Client.choose(8, 0);
         try {
             for (String t : TEXTURES) {
+                // то, что нарисовано своими руками, не трогаем
+                if (file(t).isFile()) continue;
                 BufferedImage img = original(t);
                 if (img == null) continue;
                 if (t.contains("diamond_sword")) img = knife();

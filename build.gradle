@@ -1,0 +1,41 @@
+buildscript {
+    repositories {
+        // обычные библиотеки берём из Maven Central, у Forge только его собственные
+        mavenCentral()
+        maven { url = 'https://maven.minecraftforge.net' }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+'
+    }
+}
+repositories {
+    mavenCentral()
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+
+group = 'myclient'
+version = '1.0.0'
+archivesBaseName = 'waterlyrics'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.34'
+    // декодер MP3 (JLayer, LGPL), скачивается на этапе сборки
+    implementation files('libs/jlayer-1.0.1.jar')
+}
+
+jar {
+    from zipTree('libs/jlayer-1.0.1.jar')
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+jar.finalizedBy('reobfJar')

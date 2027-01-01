@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="All rights reserved"
+
+[[mods]]
+modId="myclient"
+version="1.0.0"
+displayName="WaterLyrics"
+description="Music player and lyrics: HUD widget, watermark line, 3D text"

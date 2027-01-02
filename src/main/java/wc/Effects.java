@@ -67,7 +67,8 @@ public class Effects {
                 SoundEvents.NOTE_BLOCK_PLING, SoundEvents.NOTE_BLOCK_HAT, SoundEvents.GLASS_BREAK, SoundEvents.NOTE_BLOCK_XYLOPHONE};
         int p = Module.HIT_PITCH.get();
         float pitch = p == 3 ? 0.7f + RANDOM.nextFloat() : new float[]{0.7f, 1f, 1.5f}[p];
-        sound(sounds[Module.HIT_SOUND.get()], pitch, new float[]{0.25f, 0.6f, 1f}[Module.HIT_VOLUME.get()]);
+        float volume = new float[]{0.25f, 0.6f, 1f}[Module.HIT_VOLUME.get()];
+        if (!Sounds.play(Sounds.HIT, pitch, volume)) sound(sounds[Module.HIT_SOUND.get()], pitch, volume);
     }
 
     static void particle(int shape, double x, double y, double z, double vx, double vy, double vz, double gravity, float size, long life, int color) {
@@ -117,7 +118,7 @@ public class Effects {
     }
 
     private static void killSound() {
-        if (!Module.KILL_SOUND.on()) return;
+        if (!Module.KILL_SOUND.on() || Sounds.play(Sounds.KILL, 1f, 0.9f)) return;
         SoundEvent[] sounds = {SoundEvents.PLAYER_LEVELUP, SoundEvents.TOTEM_USE, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundEvents.ANVIL_LAND};
         sound(sounds[Module.KILL_SOUND.options.get(0).get()], 1f, 0.7f);
     }

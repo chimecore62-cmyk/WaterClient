@@ -207,8 +207,25 @@ public class Features {
         e.setCanceled(true);
     }
 
+    /** Добавка к обычному взмаху; вокруг точки, где держится предмет. */
+    private static void swing(com.mojang.blaze3d.matrix.MatrixStack ms, float progress) {
+        float wave = (float) Math.sin(progress * Math.PI);
+        int style = Module.SWING.get();
+        if (style == 3) {
+            ms.translate(-0.25 * wave, 0.12 * wave, -0.55 * wave);
+            return;
+        }
+        ms.translate(0.55, -0.45, -0.75);
+        if (style == 0) ms.mulPose(Vector3f.XP.rotationDegrees(-70 * wave));
+        else if (style == 1) ms.mulPose(Vector3f.ZP.rotationDegrees(65 * wave));
+        else if (style == 2) ms.mulPose(Vector3f.XP.rotationDegrees(-360 * progress));
+        else ms.mulPose(Vector3f.XP.rotationDegrees(progress < 0.35f ? progress / 0.35f * 55 : 55 - (progress - 0.35f) / 0.65f * 55 - 60 * wave));
+        ms.translate(-0.55, 0.45, 0.75);
+    }
+
     @SubscribeEvent
     public void onHand(RenderHandEvent e) {
+        if (Module.HIT_ANIM.on() && e.getHand() == Hand.MAIN_HAND && e.getSwingProgress() > 0) swing(e.getMatrixStack(), e.getSwingProgress());
         // вторая рука рисуется следом и получает то же преобразование
         if (!Module.HAND.on() || e.getHand() != Hand.MAIN_HAND) return;
         int pos = Module.HAND_POS.get();

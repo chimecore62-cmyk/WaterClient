@@ -23,7 +23,7 @@ import java.util.*;
 
 /** Плеер: MP3, OGG и WAV. Играет через OpenAL самой игры. */
 public class Music {
-    private static class Pcm {
+    static class Pcm {
         File file;
         ShortBuffer data;
         int channels, rate;
@@ -104,7 +104,7 @@ public class Music {
         t.start();
     }
 
-    private static Pcm decode(File file) throws Exception {
+    static Pcm decode(File file) throws Exception {
         if (file.length() > 40_000_000L) throw new IOException("file too big");
         String n = file.getName().toLowerCase();
         Pcm p = new Pcm();

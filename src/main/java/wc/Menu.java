@@ -63,6 +63,16 @@ public class Menu extends Screen {
             card(out, tr("Открыть плеер", "Open player"), tr("Песни, перемотка, текст", "Songs, seeking, lyrics"), "►")
                     .click = () -> minecraft.setScreen(new PlayerScreen(this));
         } else if (tab == Module.COMBAT) {
+            card(out, tr("Свои звуки ударов", "Own hit sounds"), tr("hit и kill из Download", "hit and kill from Download"), "♪").click = () -> {
+                int found = Sounds.reload();
+                if (found == 0) {
+                    Extras.note("Нет файлов hit или kill", false);
+                    return;
+                }
+                if (!Module.HIT_SOUNDS.on()) Module.HIT_SOUNDS.toggle();
+                Extras.note("Звуков загружено: " + found, true);
+                Effects.hitSound();
+            };
             card(out, tr("Проверить эффект", "Test effect"), tr("Килл-эффект перед тобой", "Kill effect in front of you"), "►").click = () -> {
                 if (minecraft.player == null) return;
                 double yaw = Math.toRadians(minecraft.player.yRot);

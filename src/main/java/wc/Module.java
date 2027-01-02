@@ -245,6 +245,8 @@ public class Module {
     static final Module FOOD_WARN = new Module(UTILS, "Hunger Warning", "♦", false, "Напомнить поесть", "Remind to eat");
 
     // ---------- ещё ----------
+    static final Option SWING = opt("swing.style", "Взмах", 1, "Рубящий", "Вбок", "Вращение", "Укол", "Замах");
+    static final Module HIT_ANIM = new Module(COMBAT, "Hit Animation", "►", false, "Другой взмах рукой при ударе", "Different swing animation", SWING);
     static final Module CRIT_FX = new Module(COMBAT, "Crit Stars", "✦", true, "Золотые звёзды при крите", "Golden stars on crits");
     static final Module COMBO_SOUND = new Module(COMBAT, "Combo Melody", "♫", false, "Тон растёт с каждым ударом", "Pitch rises with combo");
     static final Module SHAKE = new Module(COMBAT, "Hit Shake", "►", false, "Лёгкая тряска камеры при ударе", "Small camera shake on hit");

@@ -49,11 +49,15 @@ final class Background {
         loaded = null;
     }
 
+    static void refresh() {
+        loaded = null;
+    }
+
     private static void load() {
+        if (loaded != null) return;
         List<File> all = files();
         int i = Math.min(Config.get("background", 1), all.size());
         String key = i == 0 ? "" : all.get(i - 1).getPath();
-        if (key.equals(loaded)) return;
         loaded = key;
         if (texture != null) {
             texture.close();

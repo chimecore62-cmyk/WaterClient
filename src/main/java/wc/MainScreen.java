@@ -39,17 +39,22 @@ public class MainScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        Background.refresh();
+    }
+
+    @Override
     public void render(MatrixStack ms, int mx, int my, float pt) {
         float time = (System.currentTimeMillis() - born) / 1000f;
         int a = Gfx.accent(), a2 = Gfx.accent2();
-        if (Background.draw(ms, width, height)) {
+        boolean picture = Background.draw(ms, width, height);
+        if (picture) {
             // темнее только слева, под кнопками: правая часть картинки остаётся чистой
             Gfx.gradient(ms, 0, 0, width * 0.55f, height, 0, 0xC0120A1E, 0x00120A1E);
         } else {
             fillGradient(ms, 0, 0, width, height, 0xFF1A0F2E, 0xFF07040D);
             Gfx.gradient(ms, -40, height - 30 + (float) Math.sin(time) * 6, width + 80, 80, 40, Gfx.fade(a, 0.22f), Gfx.fade(a2, 0.22f));
         }
-        boolean picture = !Background.files().isEmpty() && Config.get("background", 1) != 0;
         for (float[] d : dots) {
             if (picture) break;
             float y = (d[1] - time * d[2]) % 1;

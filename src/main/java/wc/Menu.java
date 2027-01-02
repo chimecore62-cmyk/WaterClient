@@ -8,6 +8,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Меню: боковая панель, поиск и карточки в две колонки. */
 public class Menu extends Screen {
@@ -19,6 +20,10 @@ public class Menu extends Screen {
     private float scroll, k, left, top, pressY, lastY;
     private boolean dragged;
     private Module opened;
+    private boolean typing;
+    private float bottom;
+    private static final String[] RU = {"йцукенгшщзхъ", "фывапролджэё", "ячсмитьбю"}, EN = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
+    private static boolean latin;
     private final long born = System.currentTimeMillis();
 
     public Menu(Screen parent) {
@@ -29,7 +34,8 @@ public class Menu extends Screen {
     /** Карточка: функция, цвет темы или действие. */
     private static class Card {
         String name, hint, icon;
-        boolean on;
+        boolean on, header;
+        float x, y;
         Runnable click, settings;
     }
 
@@ -43,16 +49,16 @@ public class Menu extends Screen {
 
     private List<Card> cards() {
         List<Card> out = new ArrayList<>();
-        String find = search.toLowerCase();
-        for (Module m : Module.ALL) {
-            if (find.isEmpty() ? m.tab != tab : !(m.id.toLowerCase().contains(find) || m.ru.toLowerCase().contains(find))) continue;
-            Card c = card(out, m.id, tr(m.ru, m.en), m.icon);
-            c.on = m.on();
-            c.click = m::toggle;
-            if (!m.options.isEmpty()) c.settings = () -> opened = m;
+        String find = plain(search.trim());
+        if (!find.isEmpty()) {
+            for (Module m : Module.ALL) {
+                if (plain(m.id + " " + m.ru + " " + m.en + " " + Module.TABS[m.tab]).contains(find)) add(out, m);
+            }
+            layout(out);
+            return out;
         }
-        if (!find.isEmpty()) return out;
         if (tab == Module.THEME) {
+            header(out, tr("Цвет клиента", "Client color"));
             for (int i = 0; i < Gfx.THEME_NAMES.length; i++) {
                 int n = i;
                 Card c = card(out, Gfx.THEME_NAMES[i], tr("Цвет клиента", "Client color"), "✦");
@@ -149,7 +155,54 @@ public class Menu extends Screen {
             };
             card(out, tr("Сбросить всё", "Reset all"), tr("Вернуть настройки по умолчанию", "Restore defaults"), "×").click = Config::reset;
         }
+        Map<String, Module> all = Groups.byId();
+        for (String[] group : Groups.TABS[tab]) {
+            header(out, group[0]);
+            for (int i = 1; i < group.length; i++) {
+                Module m = all.get(group[i]);
+                if (m != null) add(out, m);
+            }
+        }
+        layout(out);
         return out;
+    }
+
+    private static String plain(String s) {
+        return s.toLowerCase().replace('ё', 'е');
+    }
+
+    private void add(List<Card> out, Module m) {
+        Card c = card(out, m.id, tr(m.ru, m.en), m.icon);
+        c.on = m.on();
+        c.click = m::toggle;
+        if (!m.options.isEmpty()) c.settings = () -> opened = m;
+    }
+
+    private static void header(List<Card> list, String name) {
+        card(list, name, "", "").header = true;
+    }
+
+    /** Две колонки; заголовок занимает всю строку. */
+    private void layout(List<Card> list) {
+        float y = 0;
+        int col = 0;
+        for (Card c : list) {
+            if (c.header) {
+                if (col == 1) y += 80;
+                col = 0;
+                c.x = 218;
+                c.y = y;
+                y += 24;
+            } else {
+                c.x = 218 + col * 232;
+                c.y = y;
+                if (++col == 2) {
+                    col = 0;
+                    y += 80;
+                }
+            }
+        }
+        bottom = y + (col == 1 ? 80 : 0);
     }
 
     private static Card card(List<Card> list, String name, String hint, String icon) {
@@ -236,13 +289,19 @@ public class Menu extends Screen {
                 search.isEmpty() ? 0xFF8A82A0 : 0xFFFFFFFF, false);
 
         List<Card> cards = cards();
-        float max = Math.max(0, (cards.size() + 1) / 2 * 80 - (H - 128));
+        float max = Math.max(0, bottom - (H - 128) + (typing ? 165 : 0));
         scroll = Math.max(0, Math.min(scroll, max));
         Gfx.scissor(left + 210 * k, top + 116 * k, 472 * k, (H - 126) * k);
         for (int i = 0; i < cards.size(); i++) {
             Card c = cards.get(i);
-            float cx = 218 + i % 2 * 232, cy = 118 + i / 2 * 80 - scroll;
+            float cx = c.x, cy = 118 + c.y - scroll;
             if (cy > H || cy < 40) continue;
+            if (c.header) {
+                Gfx.text(ms, c.name, cx + 4, cy + 3, 12, a, true);
+                float tw = Gfx.width(c.name, 12, true);
+                Gfx.rect(ms, cx + tw + 14, cy + 11, Math.max(0, 434 - tw), 1, 0, Gfx.fade(a, 0.3f));
+                continue;
+            }
             boolean hover = x > cx && x < cx + 224 && y > cy && y < cy + 70 && y > 116 && opened == null;
             Gfx.rect(ms, cx, cy, 224, 70, 14, c.on ? Gfx.fade(a, 0.22f) : hover ? 0x22FFFFFF : 0x12FFFFFF);
             Gfx.border(ms, cx, cy, 224, 70, 14, Gfx.fade(a, c.on ? 0.7f : 0.25f), 1);
@@ -261,6 +320,10 @@ public class Menu extends Screen {
             Gfx.text(ms, s, 445 - Gfx.width(s, 12, false) / 2, 270, 12, 0xFF8A82A0, false);
         }
         if (max > 0) Gfx.rect(ms, 679, 118 + (H - 140 - 60) * scroll / max, 3, 60, 1.5f, Gfx.fade(a, 0.7f));
+
+        // крестик очищает поиск
+        if (!search.isEmpty()) Gfx.text(ms, "×", 652, 77, 15, 0xFFFFFFFF, true);
+        if (typing) keyboard(ms, x, y);
 
         if (opened != null) {
             Gfx.rect(ms, 0, 0, W, H, 18, 0xB0000000);
@@ -287,6 +350,46 @@ public class Menu extends Screen {
     private void round(MatrixStack ms, float x, float y, String icon, float mx, float my) {
         Gfx.rect(ms, x - 14, y, 28, 28, 14, Math.hypot(mx - x, my - y - 14) < 16 ? 0x40FFFFFF : 0x18FFFFFF);
         Gfx.text(ms, icon, x - Gfx.width(icon, 15, true) / 2, y + 4, 15, 0xFFFFFFFF, true);
+    }
+
+    // своя клавиатура: на телефоне системная здесь не появляется
+    private void keyboard(MatrixStack ms, float mx, float my) {
+        Gfx.rect(ms, 205, H - 168, 480, 162, 14, 0xFA100A1C);
+        Gfx.border(ms, 205, H - 168, 480, 162, 14, Gfx.fade(Gfx.accent(), 0.5f), 1);
+        String[] rows = latin ? EN : RU;
+        for (int r = 0; r < rows.length; r++) {
+            float kx = 445 - rows[r].length() * 39 / 2f, ky = H - 162 + r * 38;
+            for (int i = 0; i < rows[r].length(); i++) {
+                key(ms, kx + i * 39, ky, 36, String.valueOf(rows[r].charAt(i)), mx, my);
+            }
+        }
+        float ky = H - 162 + 3 * 38;
+        key(ms, 213, ky, 70, latin ? "РУС" : "ENG", mx, my);
+        key(ms, 289, ky, 190, "пробел", mx, my);
+        key(ms, 485, ky, 90, "стереть", mx, my);
+        key(ms, 581, ky, 96, "готово", mx, my);
+    }
+
+    private void key(MatrixStack ms, float x, float y, float w, String label, float mx, float my) {
+        boolean hover = mx > x && mx < x + w && my > y && my < y + 34;
+        Gfx.rect(ms, x, y, w, 34, 8, hover ? Gfx.fade(Gfx.accent(), 0.6f) : 0x22FFFFFF);
+        Gfx.text(ms, label, x + w / 2 - Gfx.width(label, 13, true) / 2, y + 8, 13, 0xFFFFFFFF, true);
+    }
+
+    private void press(float x, float y) {
+        int row = (int) ((y - (H - 162)) / 38);
+        String[] rows = latin ? EN : RU;
+        if (row >= 0 && row < rows.length) {
+            int i = (int) Math.floor((x - (445 - rows[row].length() * 39 / 2f)) / 39);
+            if (i >= 0 && i < rows[row].length() && search.length() < 24) search += rows[row].charAt(i);
+        } else if (row == 3) {
+            if (x < 284) latin = !latin;
+            else if (x < 480) search += search.isEmpty() || search.length() >= 24 ? "" : " ";
+            else if (x < 578) search = search.isEmpty() ? "" : search.substring(0, search.length() - 1);
+            else typing = false;
+        }
+        scroll = 0;
+        Effects.click();
     }
 
     @Override
@@ -318,12 +421,27 @@ public class Menu extends Screen {
             Config.save();
             return true;
         }
+        if (typing && y > H - 168 && x > 205) {
+            press(x, y);
+            return true;
+        }
+        if (x > 218 && x < 674 && y > 70 && y < 106) {
+            if (!search.isEmpty() && x > 640) {
+                search = "";
+                typing = false;
+            } else {
+                typing = true;
+            }
+            scroll = 0;
+            return true;
+        }
         if (Math.hypot(x - 658, y - 36) < 17) onClose();
         else if (Math.hypot(x - 622, y - 36) < 17) minecraft.setScreen(new PlayerScreen(this));
         for (int i = 0; i < Module.TABS.length; i++) {
             if (x > 14 && x < 188 && y > 70 + i * 30 && y < 99 + i * 30) {
                 tab = i;
                 search = "";
+                typing = false;
                 scroll = 0;
             }
         }
@@ -331,9 +449,10 @@ public class Menu extends Screen {
         if (y > 116 && y < H - 10) {
             List<Card> cards = cards();
             for (int i = 0; i < cards.size(); i++) {
-                float cx = 218 + i % 2 * 232, cy = 118 + i / 2 * 80 - scroll;
-                if (x < cx || x > cx + 224 || y < cy || y > cy + 70) continue;
                 Card c = cards.get(i);
+                if (c.header) continue;
+                float cx = c.x, cy = 118 + c.y - scroll;
+                if (x < cx || x > cx + 224 || y < cy || y > cy + 70) continue;
                 // шестерёнка или правый клик открывают настройки
                 Effects.click();
                 if (c.settings != null && (button == 1 || x > cx + 148 && x < cx + 176 && y < cy + 40)) c.settings.run();

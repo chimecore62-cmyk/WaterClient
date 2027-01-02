@@ -200,6 +200,9 @@ public class Module {
     static final Option SKIN_ARMS = opt("skin.arms", "Руки", 0, "Обычные", "Тонкие");
     static final Module SKIN = new Module(COSMETICS, "Own Skin", "♥", false, "Свой скин из skin.png (видишь только ты)", "Own skin from skin.png (only you see it)", SKIN_ARMS);
 
+    static final Option TAG_STYLE = opt("nametag.style", "Вид", 1, "Только ник", "Значок клиента", "Со здоровьем");
+    static final Module NAMETAG = new Module(COSMETICS, "Nametag", "W", true, "Свой ник над головой от 3-го лица", "Own nametag in third person", TAG_STYLE);
+
     // ---------- камера ----------
     static final Option ZOOM_POWER = opt("zoom.power", "Сила", 1, "x2", "x3", "x5", "x8");
     static final Option ZOOM_MODE = opt("zoom.mode", "Как", 0, "Клавиша C", "Всегда");

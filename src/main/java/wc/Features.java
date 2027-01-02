@@ -241,6 +241,20 @@ public class Features {
                 || t == RenderGameOverlayEvent.ElementType.CROSSHAIRS && Module.CROSSHAIR.on()) e.setCanceled(true);
     }
 
+    // игра прячет свой ник, а мы разрешаем его показать
+    @SubscribeEvent
+    public void onNametag(RenderNameplateEvent e) {
+        if (!Module.NAMETAG.on() || e.getEntity() != mc.player || mc.screen != null || mc.options.hideGui
+                || mc.options.getCameraType().isFirstPerson() || mc.player.isInvisible()) return;
+        e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+        int style = Module.TAG_STYLE.get();
+        if (style == 1) {
+            e.setContent(new StringTextComponent("§d[W] §r").append(e.getContent()));
+        } else if (style == 2) {
+            e.setContent(new StringTextComponent("").append(e.getContent()).append(" §c" + (int) Math.ceil(mc.player.getHealth()) + " ❤"));
+        }
+    }
+
     @SubscribeEvent
     public void onChat(ClientChatReceivedEvent e) {
         if (!Module.STAMP.on()) return;

@@ -163,7 +163,8 @@ public class Module {
     static final Option WING_COLOR = color("wings.color");
     static final Module WINGS = new Module(COSMETICS, "Wings", "✦", false, "Машущие 3D-крылья", "Flapping 3D wings", WING_TYPE, WING_COLOR);
     static final Option CAPE_COLOR = color("cape.color");
-    static final Module CAPE = new Module(COSMETICS, "Cape", "■", false, "Развевающийся плащ", "Waving cape", CAPE_COLOR);
+    static final Option CAPE_ART = opt("cape.art", "Рисунок", 1, "Просто цвет", "Демон", "Своя картинка");
+    static final Module CAPE = new Module(COSMETICS, "Cape", "■", false, "Плащ с картинкой или цветной", "Cape with a picture or color", CAPE_ART, CAPE_COLOR);
     static final Option HAT_COLOR = color("hat.color");
     static final Module HAT = new Module(COSMETICS, "China Hat", "◎", true, "Конусная шляпа", "Cone hat", HAT_COLOR);
     static final Option HALO_COLOR = color("halo.color");

@@ -99,6 +99,15 @@ public class Menu extends Screen {
                 minecraft.options.setCameraType(net.minecraft.client.settings.PointOfView.THIRD_PERSON_FRONT);
                 onClose();
             };
+            card(out, tr("Своя картинка на плащ", "Own cape picture"), tr("cape.png или cape.jpg из Download", "cape.png or cape.jpg from Download"), "■").click = () -> {
+                if (Cape.reload()) {
+                    Config.set("cape.art", 2);
+                    if (!Module.CAPE.on()) Module.CAPE.toggle();
+                    Extras.note("Картинка на плаще", true);
+                } else {
+                    Extras.note("Нет файла cape.png", false);
+                }
+            };
         } else if (tab == Module.CONFIGS) {
             for (int i = 1; i <= 3; i++) {
                 int slot = i;

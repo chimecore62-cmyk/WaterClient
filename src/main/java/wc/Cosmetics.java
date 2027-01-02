@@ -52,7 +52,7 @@ final class Cosmetics {
         double speed = Math.min(1, Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 4);
 
         if (Module.WINGS.on()) wings(time, duck, p.isOnGround());
-        if (Module.CAPE.on()) cape(time, duck, speed);
+        if (Module.CAPE.on() && Module.CAPE_ART.get() == 0) cape(time, duck, speed);
         if (Module.HAT.on()) hat(head, time);
         if (Module.HALO.on()) {
             int c = Draw3D.color(Module.HALO_COLOR, 0);

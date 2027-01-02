@@ -135,6 +135,9 @@ public class World3D {
             Draw3D.gem(x, y + 2 + Math.sin(now / 500.0) * 0.2, z, 0.25, 0.4, now / 700.0, c);
         }
         Draw3D.end();
+        if (!Module.LITE.on() && Module.CAPE.on() && !mc.options.getCameraType().isFirstPerson() && mc.player.isAlive() && !mc.player.isInvisible()) {
+            Cape.draw(ms, mc.player, pt, now);
+        }
         numbers(mc, ms, now);
     }
 

@@ -95,6 +95,9 @@ public class Menu extends Screen {
                 c.click = () -> Extras.togglePoint(n);
             }
         } else if (tab == Module.COSMETICS) {
+            card(out, tr("Эмоции и танцы", "Emotes and dances"), tr("10 движений, кнопка B", "10 moves, B key"), "♫").click = () -> {
+                if (minecraft.player != null) minecraft.setScreen(new EmoteScreen());
+            };
             card(out, tr("Посмотреть на себя", "Look at yourself"), tr("Камера спереди, F5 вернёт", "Front camera, F5 to return"), "◎").click = () -> {
                 minecraft.options.setCameraType(net.minecraft.client.settings.PointOfView.THIRD_PERSON_FRONT);
                 onClose();

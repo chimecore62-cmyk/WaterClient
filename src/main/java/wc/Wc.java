@@ -24,9 +24,13 @@ public class Wc {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
     }
 
+    private static final KeyBinding EMOTES = new KeyBinding("WaterClient emotes", GLFW.GLFW_KEY_B, "WaterClient");
+
     private void setup(FMLClientSetupEvent e) {
         Config.load();
         ClientRegistry.registerKeyBinding(MENU);
+        ClientRegistry.registerKeyBinding(EMOTES);
+        MinecraftForge.EVENT_BUS.register(new Emotes());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new WorldLyrics());
@@ -44,6 +48,7 @@ public class Wc {
         if (e.phase != TickEvent.Phase.END) return;
         Music.tick();
         Minecraft mc = Minecraft.getInstance();
+        while (EMOTES.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(new EmoteScreen());
         while (MENU.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu(null));
     }
 
@@ -66,5 +71,8 @@ public class Wc {
         Minecraft mc = Minecraft.getInstance();
         e.addWidget(new Button(4, 4, 98, 20, new StringTextComponent("WaterClient"), b -> mc.setScreen(new Menu(e.getGui()))));
         e.addWidget(new Button(4, 28, 98, 20, new StringTextComponent("Музыка"), b -> mc.setScreen(new PlayerScreen(e.getGui()))));
+        if (e.getGui() instanceof IngameMenuScreen) {
+            e.addWidget(new Button(4, 52, 98, 20, new StringTextComponent("Эмоции"), b -> mc.setScreen(new EmoteScreen())));
+        }
     }
 }

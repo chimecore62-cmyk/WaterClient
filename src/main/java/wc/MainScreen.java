@@ -15,12 +15,17 @@ import java.util.Random;
 /** Своё главное меню: лёгкое, без картинок и шейдеров. */
 public class MainScreen extends Screen {
     private static final int DOTS = 45;
-    private static final float W = 220;
+    private static final float W = 180;
     private final float[][] dots = new float[DOTS][4];
     private final String[] labels = {"Одиночная игра", "Сетевая игра", "WaterClient", "Музыка", "Настройки", "Моды", "Выход"};
     private final SimpleDateFormat clock = new SimpleDateFormat("HH:mm");
     private final long born = System.currentTimeMillis();
     private float k = 1;
+
+    /** Середина левой колонки с кнопками. */
+    private float column() {
+        return 18 + W * k / 2;
+    }
 
     public MainScreen() {
         super(new StringTextComponent("WaterClient"));
@@ -38,34 +43,36 @@ public class MainScreen extends Screen {
         float time = (System.currentTimeMillis() - born) / 1000f;
         int a = Gfx.accent(), a2 = Gfx.accent2();
         if (Background.draw(ms, width, height)) {
-            // затемнение, чтобы кнопки читались
-            Gfx.rect(ms, 0, 0, width, height, 0, 0x55000000);
+            // темнее только слева, под кнопками: правая часть картинки остаётся чистой
+            Gfx.gradient(ms, 0, 0, width * 0.55f, height, 0, 0xC0120A1E, 0x00120A1E);
         } else {
             fillGradient(ms, 0, 0, width, height, 0xFF1A0F2E, 0xFF07040D);
             Gfx.gradient(ms, -40, height - 30 + (float) Math.sin(time) * 6, width + 80, 80, 40, Gfx.fade(a, 0.22f), Gfx.fade(a2, 0.22f));
         }
+        boolean picture = !Background.files().isEmpty() && Config.get("background", 1) != 0;
         for (float[] d : dots) {
+            if (picture) break;
             float y = (d[1] - time * d[2]) % 1;
             if (y < 0) y += 1;
             float x = d[0] * width + (float) Math.sin(time + d[1] * 10) * 8;
             Gfx.rect(ms, x, y * height, d[3], d[3], d[3] / 2, Gfx.fade(a, 0.25f + d[3] * 0.15f));
         }
 
-        k = Math.min(1.2f, height * 0.95f / 300f);
+        k = Math.min(Math.min(1.2f, height * 0.95f / 300f), width * 0.42f / W);
         ms.pushPose();
-        ms.translate(width / 2f, height / 2f, 0);
+        ms.translate(column(), height / 2f, 0);
         ms.scale(k, k, 1);
-        float x = (mx - width / 2f) / k, y = (my - height / 2f) / k;
+        float x = (mx - column()) / k, y = (my - height / 2f) / k;
         Gfx.alpha = Math.min(1, time * 3);
         String title = "WATERCLIENT", sub = "1.16.5  ·  " + clock.format(new Date());
-        Gfx.text(ms, title, -Gfx.width(title, 30, true) / 2, -148, 30, a, true);
-        Gfx.text(ms, sub, -Gfx.width(sub, 9, false) / 2, -110, 9, 0xFFB4ADC8, false);
+        Gfx.text(ms, title, -W / 2, -144, 24, a, true);
+        Gfx.text(ms, sub, -W / 2, -112, 9, 0xFFE4DEF4, false);
         for (int i = 0; i < labels.length; i++) {
             float by = -90 + i * 31;
             boolean hover = x > -W / 2 && x < W / 2 && y > by && y < by + 27;
-            Gfx.rect(ms, -W / 2, by, W, 27, 10, hover ? Gfx.fade(a, 0.45f) : 0x22FFFFFF);
+            Gfx.rect(ms, -W / 2, by, W, 27, 10, hover ? Gfx.fade(a, 0.55f) : 0x90140D22);
             Gfx.border(ms, -W / 2, by, W, 27, 10, Gfx.fade(a, hover ? 0.9f : 0.35f), 0.8f);
-            Gfx.text(ms, labels[i], -Gfx.width(labels[i], 11, true) / 2, by + 6, 11, 0xFFFFFFFF, true);
+            Gfx.text(ms, labels[i], -W / 2 + 14, by + 6, 11, 0xFFFFFFFF, true);
         }
         Gfx.alpha = 1;
         ms.popPose();
@@ -83,7 +90,7 @@ public class MainScreen extends Screen {
             Config.save();
             return true;
         }
-        float x = (float) (mx - width / 2f) / k, y = (float) (my - height / 2f) / k;
+        float x = (float) (mx - column()) / k, y = (float) (my - height / 2f) / k;
         for (int i = 0; i < labels.length; i++) {
             float by = -90 + i * 31;
             if (x > -W / 2 && x < W / 2 && y > by && y < by + 27) {

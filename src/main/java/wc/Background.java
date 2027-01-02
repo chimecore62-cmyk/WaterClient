@@ -90,7 +90,8 @@ final class Background {
         load();
         if (texture == null) return false;
         float screen = screenWidth / (float) screenHeight, picture = width / (float) height;
-        float cutX = picture > screen ? (1 - screen / picture) / 2 : 0, cutY = picture < screen ? (1 - picture / screen) / 2 : 0;
+        float cutX = picture > screen ? (1 - screen / picture) / 2 : 0, cutY = picture < screen ? 1 - picture / screen : 0;
+        float top = cutY * 0.15f, bottom = 1 - cutY * 0.85f;
         RenderSystem.enableTexture();
         RenderSystem.bindTexture(texture.getId());
         RenderSystem.color4f(1, 1, 1, 1);
@@ -98,10 +99,10 @@ final class Background {
         Tessellator t = Tessellator.getInstance();
         BufferBuilder b = t.getBuilder();
         b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        b.vertex(m, 0, screenHeight, 0).uv(cutX, 1 - cutY).endVertex();
-        b.vertex(m, screenWidth, screenHeight, 0).uv(1 - cutX, 1 - cutY).endVertex();
-        b.vertex(m, screenWidth, 0, 0).uv(1 - cutX, cutY).endVertex();
-        b.vertex(m, 0, 0, 0).uv(cutX, cutY).endVertex();
+        b.vertex(m, 0, screenHeight, 0).uv(cutX, bottom).endVertex();
+        b.vertex(m, screenWidth, screenHeight, 0).uv(1 - cutX, bottom).endVertex();
+        b.vertex(m, screenWidth, 0, 0).uv(1 - cutX, top).endVertex();
+        b.vertex(m, 0, 0, 0).uv(cutX, top).endVertex();
         t.end();
         return true;
     }

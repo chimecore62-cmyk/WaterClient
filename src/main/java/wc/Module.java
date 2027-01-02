@@ -197,6 +197,9 @@ public class Module {
     static final Module SWORDS = new Module(COSMETICS, "Flying Swords", "×", false, "Мечи парят за спиной", "Swords floating behind you", SWORDS_COLOR);
     static final Module BALLOON = new Module(COSMETICS, "Balloon", "◎", false, "Воздушный шарик на нитке", "Balloon on a string", BALLOON_COLOR);
 
+    static final Option SKIN_ARMS = opt("skin.arms", "Руки", 0, "Обычные", "Тонкие");
+    static final Module SKIN = new Module(COSMETICS, "Own Skin", "♥", false, "Свой скин из skin.png (видишь только ты)", "Own skin from skin.png (only you see it)", SKIN_ARMS);
+
     // ---------- камера ----------
     static final Option ZOOM_POWER = opt("zoom.power", "Сила", 1, "x2", "x3", "x5", "x8");
     static final Option ZOOM_MODE = opt("zoom.mode", "Как", 0, "Клавиша C", "Всегда");

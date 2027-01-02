@@ -95,6 +95,15 @@ public class Menu extends Screen {
                 c.click = () -> Extras.togglePoint(n);
             }
         } else if (tab == Module.COSMETICS) {
+            card(out, tr("Загрузить свой скин", "Load own skin"), tr("skin.png из Download", "skin.png from Download"), "♥").click = () -> {
+                String problem = Skin.reload();
+                if (problem == null) {
+                    if (!Module.SKIN.on()) Module.SKIN.toggle();
+                    Extras.note("Скин загружен", true);
+                } else {
+                    Extras.note(problem, false);
+                }
+            };
             card(out, tr("Эмоции и танцы", "Emotes and dances"), tr("10 движений, кнопка B", "10 moves, B key"), "♫").click = () -> {
                 if (minecraft.player != null) minecraft.setScreen(new EmoteScreen());
             };
@@ -262,6 +271,7 @@ public class Menu extends Screen {
         }
         ms.popPose();
         Gfx.alpha = 1;
+        Extras.drawNotes(ms, width, height, System.currentTimeMillis());
     }
 
     private void round(MatrixStack ms, float x, float y, String icon, float mx, float my) {

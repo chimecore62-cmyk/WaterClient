@@ -131,6 +131,7 @@ public class Features {
         effects.tick();
         World3D.tick();
         Sky.tick();
+        Skin.tick();
         More.tick();
 
         if (Module.TIME_CHANGER.on()) mc.level.setDayTime(new long[]{23500, 6000, 12500, 15000, 18000}[Module.TIME.get()]);

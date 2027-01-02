@@ -197,7 +197,7 @@ public class Module {
     static final Module SWORDS = new Module(COSMETICS, "Flying Swords", "×", false, "Мечи парят за спиной", "Swords floating behind you", SWORDS_COLOR);
     static final Module BALLOON = new Module(COSMETICS, "Balloon", "◎", false, "Воздушный шарик на нитке", "Balloon on a string", BALLOON_COLOR);
 
-    static final Option SKIN_ARMS = opt("skin.arms", "Руки", 0, "Обычные", "Тонкие");
+    static final Option SKIN_ARMS = opt("skin.hands", "Руки", 0, "Тонкие", "Обычные");
     static final Module SKIN = new Module(COSMETICS, "Own Skin", "♥", false, "Свой скин из skin.png (видишь только ты)", "Own skin from skin.png (only you see it)", SKIN_ARMS);
 
     static final Option TAG_STYLE = opt("nametag.style", "Вид", 1, "Только ник", "Значок клиента", "Со здоровьем");

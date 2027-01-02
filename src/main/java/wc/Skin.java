@@ -99,7 +99,7 @@ final class Skin {
                     oldModel = (String) field(String.class).get(info);
                 }
                 map.put(MinecraftProfileTexture.Type.SKIN, texture);
-                field(String.class).set(info, Module.SKIN_ARMS.get() == 1 ? "slim" : "default");
+                field(String.class).set(info, Module.SKIN_ARMS.get() == 0 ? "slim" : "default");
             } else {
                 Map<MinecraftProfileTexture.Type, ResourceLocation> map = (Map<MinecraftProfileTexture.Type, ResourceLocation>) field(Map.class).get(changed);
                 if (oldSkin == null) map.remove(MinecraftProfileTexture.Type.SKIN);

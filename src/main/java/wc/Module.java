@@ -133,6 +133,8 @@ public class Module {
     static final Module CROSSHAIR = new Module(VISUALS, "Crosshair", "×", false, "Свой прицел", "Custom crosshair", CROSS_STYLE, CROSS_COLOR);
 
     // ---------- HUD ----------
+    static final Option HOTBAR_STYLE = opt("hotbar.style", "Вид", 0, "Тёмный", "Прозрачный", "Ячейки");
+    static final Module HOTBAR = new Module(HUD, "Hotbar", "▣", true, "Свой хотбар с плавным выбором", "Custom smooth hotbar", HOTBAR_STYLE);
     static final Module WATERMARK = new Module(HUD, "Watermark", "W", true, "Капсулы сверху: пинг, ник, время, FPS", "Top capsules: ping, name, time, FPS");
     static final Module COORDS = new Module(HUD, "Coordinates", "◎", true, "Координаты и сторона света", "Position and direction");
     static final Module KEYS = new Module(HUD, "Keystrokes", "▣", false, "Нажатые клавиши и CPS", "Pressed keys and CPS");

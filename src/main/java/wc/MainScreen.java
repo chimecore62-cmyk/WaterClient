@@ -37,8 +37,13 @@ public class MainScreen extends Screen {
     public void render(MatrixStack ms, int mx, int my, float pt) {
         float time = (System.currentTimeMillis() - born) / 1000f;
         int a = Gfx.accent(), a2 = Gfx.accent2();
-        fillGradient(ms, 0, 0, width, height, 0xFF1A0F2E, 0xFF07040D);
-        Gfx.gradient(ms, -40, height - 30 + (float) Math.sin(time) * 6, width + 80, 80, 40, Gfx.fade(a, 0.22f), Gfx.fade(a2, 0.22f));
+        if (Background.draw(ms, width, height)) {
+            // затемнение, чтобы кнопки читались
+            Gfx.rect(ms, 0, 0, width, height, 0, 0x55000000);
+        } else {
+            fillGradient(ms, 0, 0, width, height, 0xFF1A0F2E, 0xFF07040D);
+            Gfx.gradient(ms, -40, height - 30 + (float) Math.sin(time) * 6, width + 80, 80, 40, Gfx.fade(a, 0.22f), Gfx.fade(a2, 0.22f));
+        }
         for (float[] d : dots) {
             float y = (d[1] - time * d[2]) % 1;
             if (y < 0) y += 1;
@@ -64,10 +69,20 @@ public class MainScreen extends Screen {
         }
         Gfx.alpha = 1;
         ms.popPose();
+        Gfx.rect(ms, width - 66, height - 24, 60, 18, 7, 0xC0140D22);
+        Extras.drawNotes(ms, width, height, System.currentTimeMillis());
+        Gfx.text(ms, "Сменить фон", width - 36 - Gfx.width("Сменить фон", 7.5f, true) / 2, height - 20, 7.5f, 0xFFFFFFFF, true);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (mx > width - 66 && my > height - 24) {
+            Effects.click();
+            if (Background.files().isEmpty()) Extras.note("Нет картинок", false);
+            else Background.next();
+            Config.save();
+            return true;
+        }
         float x = (float) (mx - width / 2f) / k, y = (float) (my - height / 2f) / k;
         for (int i = 0; i < labels.length; i++) {
             float by = -90 + i * 31;
